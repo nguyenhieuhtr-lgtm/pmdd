@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chấm Điểm Quy Trình Điều Dưỡng - BVĐKQT Thiên Đức</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            medBlue: '#0f4c81',
+            medTeal: '#0d9488',
+            medBg: '#f8fafc',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f8fafc; color: #0f172a; }
+    /* Tùy chỉnh thanh cuộn */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    /* Hiệu ứng nút bấm trên mobile */
+    .tap-btn { transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .tap-btn:active { transform: scale(0.96); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28">
+
+  <!-- HEADER BỆNH VIỆN -->
+  <header class="bg-gradient-to-r from-[#0f4c81] via-[#0e5a8a] to-[#0d9488] text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
+          <!-- Icon Y Tế -->
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-teal-100 font-semibold">SỞ Y TẾ HÀ NỘI • BỆNH VIỆN ĐA KHOA QUỐC TẾ THIÊN ĐỨC</p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">Hệ Thống Chấm Điểm Quy Trình Điều Dưỡng</h1>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng nhanh -->
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('grading')" id="tab-btn-grading" class="tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#0f4c81] shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Chấm điểm</span>
+        </button>
+        <button onclick="switchTab('history')" id="tab-btn-history" class="tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white flex items-center gap-1.5 relative">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Lịch sử</span>
+          <span id="history-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-400 text-slate-900 font-bold">0</span>
+        </button>
+        <button onclick="openDriveModal()" class="tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-500/30 hover:bg-teal-500/40 border border-teal-200/40 text-white flex items-center gap-1.5" title="Cấu hình đẩy dữ liệu Google Drive">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5h6.86L16.3 3.5H9.44zm5.98 12.5H2.3l3.43 5h13.12l3.43-5h-6.86z"/></svg>
+          <span class="hidden sm:inline">Google Drive</span>
+          <span id="drive-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- THÔNG BÁO TOAST -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto w-full px-3 sm:px-4 pt-4 flex-1">
+
+    <!-- ==================== TAB 1: CHẤM ĐIỂM ==================== -->
+    <section id="view-grading" class="space-y-4">
+
+      <!-- Card 1: Chọn Quy Trình & Lọc Nhóm -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-[#0f4c81] flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#0f4c81]/10 text-[#0f4c81] flex items-center justify-center text-xs font-extrabold">1</span>
+            Chọn Bảng Kiểm Quy Trình Kỹ Thuật (38 quy trình)
+          </h2>
+          <span id="proc-type-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 self-start">
+            Thang điểm: Mức 0 - 1 - 2
+          </span>
+        </div>
+
+        <!-- Bộ lọc nhóm -->
+        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3 no-scrollbar" id="category-filters">
+          <button onclick="setCategory('ALL')" data-cat="ALL" class="cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0f4c81] text-white">Tất cả (38)</button>
+          <button onclick="setCategory('TIEM_TRUYEN')" data-cat="TIEM_TRUYEN" class="cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tiêm truyền & Lấy máu</button>
+          <button onclick="setCategory('HO_HAP_CAP_CUU')" data-cat="HO_HAP_CAP_CUU" class="cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Hô hấp & Cấp cứu</button>
+          <button onclick="setCategory('NGOAI_XUONG')" data-cat="NGOAI_XUONG" class="cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cố định gãy xương & Nẹp</button>
+          <button onclick="setCategory('THAY_BANG_THU_THUAT')" data-cat="THAY_BANG_THU_THUAT" class="cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Thay băng, Sonde & Phụ giúp</button>
+          <button onclick="setCategory('DHST_ANTOAN')" data-cat="DHST_ANTOAN" class="cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Đo DHST & Tiêm an toàn</button>
+        </div>
+
+        <!-- Tìm kiếm + Dropdown chọn quy trình -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-4 relative">
+            <input type="text" id="proc-search" oninput="filterProcedures()" placeholder="Tìm nhanh tên quy trình (vd: tiêm bắp, đặt sonde...)" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-transparent" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="md:col-span-8">
+            <select id="proc-select" onchange="selectProcedure(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Thông tin Thí sinh / Học viên & Người chấm -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <h2 class="text-sm sm:text-base font-bold text-[#0f4c81] flex items-center gap-2 mb-3">
+          <span class="w-6 h-6 rounded-lg bg-[#0f4c81]/10 text-[#0f4c81] flex items-center justify-center text-xs font-extrabold">2</span>
+          Thông Tin Thí Sinh / Học Viên & Giám Khảo
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên thí sinh / học viên <span class="text-rose-500">*</span></label>
+            <input type="text" id="student-name" placeholder="VD: Nguyễn Thị Lan Anh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mã NV / Mã Học viên</label>
+            <input type="text" id="student-id" placeholder="VD: ĐD-2026-045" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Khoa / Phòng công tác</label>
+            <input type="text" id="department" placeholder="VD: Khoa Nội tổng hợp / Cấp cứu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày thực hiện</label>
+            <input type="date" id="exam-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Người chấm thi / Giám sát <span class="text-rose-500">*</span></label>
+            <input type="text" id="examiner-name" placeholder="VD: CNĐD. Trần Văn Minh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú / Nhận xét chung</label>
+            <input type="text" id="general-note" placeholder="Tác phong, giao tiếp, thời gian..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần I riêng cho Quy trình 39 (Mũi tiêm an toàn) -->
+      <div id="injection-safety-meta" class="hidden bg-white rounded-2xl shadow-sm border border-teal-200 p-4 sm:p-5">
+        <h3 class="text-sm sm:text-base font-bold text-teal-800 mb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          I. Thông Tin Chung Mũi Tiêm (Bảng kiểm 39)
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <p class="font-semibold text-slate-700 mb-2">1. Mục đích mũi tiêm:</p>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-purpose" value="Điều trị bệnh" checked class="accent-[#0f4c81]"> a. Điều trị bệnh</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-purpose" value="Phòng bệnh" class="accent-[#0f4c81]"> b. Phòng bệnh</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-purpose" value="Khác" class="accent-[#0f4c81]"> c. Khác:</label>
+              <input type="text" id="inj-purpose-other" placeholder="Ghi cụ thể nếu khác..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+            </div>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <p class="font-semibold text-slate-700 mb-2">2. Kỹ thuật tiêm:</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-tech" value="Tiêm bắp" checked class="accent-[#0f4c81]"> a. Tiêm bắp</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-tech" value="Tiêm tĩnh mạch" class="accent-[#0f4c81]"> b. Tiêm TM</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-tech" value="Tiêm trong da" class="accent-[#0f4c81]"> c. Trong da</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-tech" value="Tiêm dưới da" class="accent-[#0f4c81]"> d. Dưới da</label>
+            </div>
+            <input type="text" id="inj-tech-other" placeholder="Kỹ thuật khác (ghi cụ thể)..." class="w-full mt-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <p class="font-semibold text-slate-700 mb-2">3. Thuốc tiêm:</p>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-drug" value="Kháng sinh" checked class="accent-[#0f4c81]"> a. Kháng sinh</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-drug" value="Vitamin" class="accent-[#0f4c81]"> b. Vitamin</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="inj-drug" value="Khác" class="accent-[#0f4c81]"> c. Khác:</label>
+              <input type="text" id="inj-drug-other" placeholder="Ghi tên/loại thuốc khác..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Danh sách các bước Bảng kiểm -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <!-- Thanh tiêu đề & công cụ chấm nhanh -->
+        <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 id="active-proc-title" class="text-base sm:text-lg font-extrabold text-[#0f4c81]">1. BẢNG KIỂM QUY TRÌNH TIÊM BẮP</h2>
+            <p id="active-proc-legend" class="text-xs text-slate-600 mt-0.5">
+              Mức 0 = Không làm (0đ) • Mức 1 = Có làm nhưng cần cải thiện (½ điểm chuẩn) • Mức 2 = Làm tốt, đúng, đủ, giao tiếp tốt (100% điểm chuẩn)
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="quickFillAll(2)" id="btn-quick-max" class="tap-btn px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Chọn nhanh Mức 2 tất cả</span>
+            </button>
+            <button onclick="resetCurrentScores()" class="tap-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">
+              Làm mới điểm
+            </button>
+          </div>
+        </div>
+
+        <!-- Ghi chú đặc biệt của quy trình (nếu có, vd quy trình 38) -->
+        <div id="proc-special-note" class="hidden px-4 py-3 bg-amber-50 border-b border-amber-200 text-xs text-amber-900"></div>
+
+        <!-- Container render các bước -->
+        <div id="steps-container" class="divide-y divide-slate-200"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: LỊCH SỬ & ĐỒNG BỘ DRIVE ==================== -->
+    <section id="view-history" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#0f4c81]">Danh Sách Kết Quả Đã Chấm</h2>
+            <p class="text-xs text-slate-500">Dữ liệu được lưu an toàn trên thiết bị và sẵn sàng đẩy về Google Drive / Google Sheets.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="syncAllUnsyncedToDrive()" class="tap-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0d9488] hover:bg-teal-700 text-white shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5h6.86L16.3 3.5H9.44zm5.98 12.5H2.3l3.43 5h13.12l3.43-5h-6.86z"/></svg>
+              <span>Đẩy tất cả lên Google Drive</span>
+            </button>
+            <button onclick="exportAllToCSV()" class="tap-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f4c81] hover:bg-blue-900 text-white shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Xuất Excel / CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tìm kiếm lịch sử -->
+        <div class="mb-4">
+          <input type="text" id="history-search" oninput="renderHistoryList()" placeholder="Lọc theo tên thí sinh, mã NV, khoa phòng hoặc tên quy trình..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+        </div>
+
+        <!-- Bảng / Danh sách lịch sử -->
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- STICKY FOOTER TỔNG ĐIỂM & HÀNH ĐỘNG -->
+  <footer id="sticky-footer" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] z-30 no-print">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Điểm & Xếp loại -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div>
+          <span class="text-[11px] uppercase font-semibold text-slate-500 block">Tổng điểm đạt</span>
+          <div class="flex items-baseline gap-1.5">
+            <span id="total-score-display" class="text-xl sm:text-2xl font-extrabold text-[#0f4c81]">0</span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-500">/ <span id="max-score-display">20</span> đ</span>
+            <span id="percent-display" class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">0%</span>
+          </div>
+        </div>
+        <div class="hidden sm:block h-8 w-px bg-slate-200"></div>
+        <div>
+          <span class="text-[11px] uppercase font-semibold text-slate-500 block">Xếp loại</span>
+          <span id="grade-badge" class="inline-block px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-600">Chưa đánh giá</span>
+        </div>
+      </div>
+
+      <!-- Các nút lưu & đẩy Drive -->
+      <div class="flex items-center gap-2">
+        <button onclick="saveEvaluation(false)" class="tap-btn px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#0f4c81]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span>Lưu bài</span>
+        </button>
+        <button onclick="saveEvaluation(true)" class="tap-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#0f4c81] to-[#0d9488] hover:opacity-95 text-white shadow-md flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5h6.86L16.3 3.5H9.44zm5.98 12.5H2.3l3.43 5h13.12l3.43-5h-6.86z"/></svg>
+          <span>Lưu & Đẩy Google Drive</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL CẤU HÌNH GOOGLE DRIVE / APPS SCRIPT ==================== -->
+  <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div class="bg-gradient-to-r from-[#0f4c81] to-[#0d9488] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5h6.86L16.3 3.5H9.44zm5.98 12.5H2.3l3.43 5h13.12l3.43-5h-6.86z"/></svg>
+          <h3 class="font-bold text-base sm:text-lg">Kết Nối Google Drive & Google Sheets</h3>
+        </div>
+        <button onclick="closeDriveModal()" class="p-1.5 rounded-lg hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto text-sm">
+        <div>
+          <label class="block font-bold text-slate-800 mb-1">Google Apps Script Web App URL</label>
+          <p class="text-xs text-slate-500 mb-2">Dán đường dẫn Web App từ Google Apps Script để tự động lưu biên bản PDF/Doc vào Google Drive và ghi tổng hợp điểm vào Google Sheets.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="webhook-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]" />
+            <button onclick="saveWebhookUrl()" class="tap-btn px-4 py-2.5 rounded-xl bg-[#0f4c81] text-white font-bold text-xs sm:text-sm shrink-0">Lưu kết nối</button>
+          </div>
+        </div>
+
+        <!-- Hướng dẫn 3 bước -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-[#0f4c81] text-xs sm:text-sm">Hướng dẫn thiết lập Google Drive tự động (Chỉ mất 1 phút):</h4>
+            <button onclick="copyAppsScriptCode()" class="tap-btn px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">Copy mã Script</button>
+          </div>
+          <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
+            <li>Mở <b>Google Drive</b> → Tạo mới một <b>Google Trang tính (Google Sheets)</b> đặt tên <i>"Kết quả Chấm thi Điều dưỡng Thiên Đức"</i>.</li>
+            <li>Trên thanh menu chọn <b>Tiện ích mở rộng (Extensions)</b> → <b>Apps Script</b> → Xóa mã cũ và dán đoạn mã bên dưới vào.</li>
+            <li>Bấm <b>Triển khai (Deploy)</b> → <b>Tùy chọn triển khai mới (New deployment)</b> → Chọn loại <b>Ứng dụng web (Web app)</b> → Quyền truy cập: <b>Bất kỳ ai (Anyone)</b> → Copy URL dán vào ô phía trên.</li>
+          </ol>
+          <pre id="apps-script-template" class="bg-slate-900 text-teal-300 p-3 rounded-xl text-[11px] overflow-x-auto leading-relaxed select-all">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Thời gian gửi", "Ngày thi", "Họ tên thí sinh", "Mã NV", "Khoa/Phòng", "Quy trình kỹ thuật", "Điểm đạt", "Điểm chuẩn", "Tỷ lệ %", "Xếp loại", "Người chấm", "Ghi chú", "Chi tiết các bước"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  
+  // 1. Ghi dòng tổng hợp vào Google Sheets
+  sheet.appendRow([
+    new Date().toLocaleString("vi-VN"),
+    data.examDate,
+    data.studentName,
+    data.studentId,
+    data.department,
+    data.procedureTitle,
+    data.totalScore,
+    data.maxScore,
+    data.percentage + "%",
+    data.grade,
+    data.examinerName,
+    data.generalNote,
+    data.stepsSummary
+  ]);
+
+  // 2. Tự động tạo file Biên bản chấm điểm lưu vào thư mục Google Drive
+  var folders = DriveApp.getFoldersByName("Bien_Ban_Cham_Thi_Dieu_Duong_Thien_Duc");
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder("Bien_Ban_Cham_Thi_Dieu_Duong_Thien_Duc");
+  var fileName = data.examDate + "_" + data.studentName + "_" + data.procedureCode + ".txt";
+  folder.createFile(fileName, data.fullReportText, MimeType.PLAIN_TEXT);
+
+  return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XEM BIÊN BẢN CHI TIẾT & IN / TẢI FILE ==================== -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-6">
+      <div class="bg-[#0f4c81] text-white px-5 py-3.5 flex items-center justify-between no-print">
+        <h3 class="font-bold text-sm sm:text-base">Biên Bản Chấm Điểm Quy Trình Kỹ Thuật</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadReportDoc()" class="tap-btn px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold">Tải file Word (.doc)</button>
+          <button onclick="window.print()" class="tap-btn px-3 py-1.5 rounded-lg bg-white text-[#0f4c81] text-xs font-bold">In / Lưu PDF</button>
+          <button onclick="closeReportModal()" class="p-1 rounded-lg hover:bg-white/20 text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="report-preview-body" class="p-5 sm:p-8 max-h-[80vh] overflow-y-auto text-sm text-slate-900"></div>
+    </div>
+  </div>
+
+  <!-- DỮ LIỆU 38 QUY TRÌNH & LOGIC ỨNG DỤNG -->
+  <script>
+    // =========================================================================
+    // CƠ SỞ DỮ LIỆU ĐẦY ĐỦ 38 QUY TRÌNH KỸ THUẬT ĐIỀU DƯỠNG - BVĐKQT THIÊN ĐỨC
+    // (Đánh số đúng theo tài liệu gốc: 1-18, 20-39)
+    // =========================================================================
+    const PROCEDURES = [
+      {
+        id: "QT01", num: "1", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "1. BẢNG KIỂM QUY TRÌNH TIÊM BẮP",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ: xem chỉ định, sự tương tác thuốc-thuốc, thuốc- thức ăn, thực hiện 6 đúng", score: 1 },
+          { tt: "2", text: "Chào hỏi và giới thiệu tên, thông báo, giải thích cho NB về việc sắp làm", score: 1 },
+          { tt: "3", text: "Nhận định NB: hỏi tiền sử dị ứng: thuốc-thức ăn, tình trạng các cơ tiêm (yếu , liệt), cân nặng, tuổi, DHST, sự hiểu biết về thuốc……", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chuẩn bị thuốc và dụng cụ trên xe tiêm:\n- Thuốc và nước cất: kiểm tra tem nhãn, hạn sử dụng, màu sắc thuốc, sự nguyên vẹn của lọ thuốc, đường dùng thuốc\n- Bơm kim tiêm phù hợp với thuốc (kim lấy thuốc dùng 1 lần): kiểm tra hạn dùng, sự nguyên vẹn của vỏ bao\n- Bông gạc, cồn 70º, cồn iod 1%, dung dịch sát khuẩn tay nhanh\n- Hộp chống sốc, Khay tiêm, pince\n- Hộp đựng vật sắc nhọn, túi-hộp đựng rác phù hợp", score: 1 },
+          { tt: "6", text: "Kiểm tra lại xem đã đủ dụng cụ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Rửa tay/sát khuẩn tay nhanh", score: 0.5 },
+          { section: "8. Pha thuốc:" },
+          { tt: "8.1", text: "Kiểm tra lại thuốc, mở nắp lọ thuốc, sát khuẩn nắp lọ thuốc khi cần, để khô", score: 0.5 },
+          { tt: "8.2", text: "Sát khuẩn đầu ống nước cất, bẻ ống thuốc bằng bông (gạc) vô khuẩn", score: 1 },
+          { tt: "8.3", text: "Xé vỏ bao bơm tiêm và thay kim lấy thuốc (đảm bảo kỹ thuật vô khuẩn)", score: 1 },
+          { tt: "8.4", text: "Lấy nước cất vào bơm tiêm đúng kỹ thuật (tay không chạm vào đốc kim, thân kim, pítông), đuổi khí", score: 1 },
+          { tt: "8.5", text: "Bơm nước cất vào lọ thuốc, không rút bơm tiêm ra mà cầm cả bơm tiêm và lọ thuốc lắc đều cho đến khi thuốc tan hết", score: 1 },
+          { tt: "8.6", text: "Dốc ngược lọ thuốc, di chuyển đầu kim xuống sát nút lọ thuốc và hút thuốc từ từ vào bơm tiêm (chú ý rút đủ lượng thuốc)", score: 1 },
+          { tt: "8.7", text: "Đổi kim, đuổi khí trong bao, đặt bơm kim tiêm trên khay tiêm", score: 0.5 },
+          { tt: "9", text: "Giải thích, đặt tư thế thuận lợi cho tiêm, bộc lộ và xác định vị trí tiêm", score: 0.5 },
+          { tt: "10", text: "Sát khuẩn tay nhanh", score: 0.5 },
+          { tt: "11", text: "Sát khuẩn vị trí tiêm từ trong ra ngoài ĐK: 5-10 cm, tối thiểu 2 lần", score: 1 },
+          { tt: "12", text: "Tay căng da, để mặt vát của kim lên trên, đâm kim nhanh góc 60º-90º", score: 0.5 },
+          { tt: "13", text: "Rút nòng bơm tiêm kiểm tra xem có máu không (không có máu là đạt)", score: 1 },
+          { tt: "14", text: "Bơm thuốc chậm, theo dõi sắc mặt NB, hỏi cảm giác của NB", score: 1 },
+          { tt: "15", text: "Rút nhanh bơm tiêm sau khi hết thuốc, kéo căng da, sát trùng lại vị trí tiêm", score: 0.5 },
+          { tt: "16", text: "Giúp NB tư thế thoải mái, dặn dò những điều cần thiết", score: 0.5 },
+          { section: "*Thu dọn dụng cụ và ghi chép:" },
+          { tt: "17", text: "Thu dọn dụng cụ, phân loại rác theo đúng quy định", score: 1 },
+          { tt: "18", text: "Rửa tay", score: 0.5 },
+          { tt: "19", text: "Ghi phiếu tiêm thuốc, chăm sóc, tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT02", num: "2", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "2. BẢNG KIỂM QUY TRÌNH TIÊM TĨNH MẠCH",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ: xem chỉ định, sự tương tác thuốc-thuốc, thuốc- thức ăn, thực hiện 6 đúng", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB về việc sắp làm", score: 1 },
+          { tt: "3", text: "Nhận định NB: tiền sử dị ứng: thuốc và thức ăn, tình trạng tĩnh mạch, cân nặng, tuổi, DHST, sự hiểu biết về thuốc…", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chuẩn bị thuốc và dụng cụ trên xe tiêm:\n- Thuốc và nước cất: kiểm tra tem nhãn, hạn sử dụng, màu sắc thuốc, sự nguyên vẹn của lọ thuốc, đường dùng thuốc\n- Bơm kim tiêm phù hợp với thuốc (kim lấy thuốc dùng 1 lần): kiểm tra hạn dùng, sự nguyên vẹn của vỏ bao\n- Bông gạc, cồn, dung dịch sát khuẩn tay nhanh, Khay tiêm, pince, dây garo\n- Hộp chống sốc, Hộp đựng vật sắc nhọn và túi – thùng đựng rác theo quy định", score: 1 },
+          { tt: "6", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Rửa tay/sát khuẩn tay nhanh", score: 1 },
+          { section: "8. Pha thuốc:" },
+          { tt: "8.1", text: "Kiểm tra lại lọ thuốc, mở nắp lọ thuốc, sát khuẩn nắp lọ thuốc nếu cần, để khô", score: 0.5 },
+          { tt: "8.2", text: "Sát khuẩn đầu ống nước cất, bẻ ống thuốc bằng bông(gạc) vô khuẩn", score: 1 },
+          { tt: "8.3", text: "Xé vỏ bao bơm tiêm và thay kim lấy thuốc (đảm bảo kỹ thuật vô khuẩn)", score: 1 },
+          { tt: "8.4", text: "Lấy nước cất vào bơm tiêm đúng kỹ thuật (tay không chạm vào đốc kim, thân kim, pítông), đuổi khí", score: 1 },
+          { tt: "8.5", text: "Bơm nước cất vào lọ thuốc, không rút bơm tiêm ra mà cầm cả bơm tiêm và lọ thuốc lắc đều cho đến khi thuốc tan hết", score: 1 },
+          { tt: "8.6", text: "Dốc ngược lọ thuốc, di chuyển đầu kim xuống sát nút lọ thuốc và hút thuốc từ từ vào bơm tiêm (chú ý hút đủ lượng thuốc)", score: 1 },
+          { tt: "8.7", text: "Đổi kim, đuổi khí trong bao, để bơm kim tiêm trong khay tiêm", score: 0.5 },
+          { tt: "9", text: "Chọn vị trí ven, đặt dây garô cách vị trí truyền 5-10cm", score: 0.5 },
+          { tt: "10", text: "Mang găng (hoặc sát khuẩn tay nhanh)", score: 0.5 },
+          { tt: "11", text: "Sát khuẩn vị trí truyền ĐK: 5-10cm (tối thiểu 2 lần)", score: 1 },
+          { tt: "12", text: "Tay căng da, để mặt vát của kim lên trên, đâm kim góc 30º- 40º đúng vị trí", score: 1 },
+          { tt: "13", text: "Rút nòng bơm tiêm kiểm tra xem có máu không, nếu có máu trào ra là đạt", score: 1 },
+          { tt: "14", text: "Tháo garo, bơm thuốc chậm, theo dõi sắc mặt NB, hỏi cảm giác của NB", score: 0.5 },
+          { tt: "15", text: "Rút nhanh bơm tiêm sau khi hết thuốc, kéo căng da, sát khuẩn lại vị trí tiêm", score: 0.5 },
+          { tt: "16", text: "Giúp NB tư thế thoải mái, dặn dò những điều cần thiết", score: 0.5 },
+          { section: "*Thu dọn dụng cụ và ghi chép:" },
+          { tt: "17", text: "Thu dọn dụng cụ, phân loại rác theo đúng quy định", score: 0.5 },
+          { tt: "18", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "19", text: "Ghi phiếu tiêm thuốc, chăm sóc, tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT03", num: "3", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "3. BẢNG KIỂM QUY TRÌNH TIÊM TĨNH MẠCH TRÊN NGƯỜI BỆNH CÓ SẴN ĐƯỜNG TRUYỀN",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ: xem chỉ định, sự tương tác thuốc-thuốc, thuốc- thức ăn, thực hiện 6 đúng", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB về việc sắp làm", score: 1 },
+          { tt: "3", text: "Nhận định NB: tiền sử dị ứng: thuốc và thức ăn, tình trạng ven truyền, DHST, cân nặng, tuổi, sự hiểu biết về thuốc", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chuẩn bị thuốc và dụng cụ trên xe tiêm: Thuốc và nước cất, Bơm kim tiêm phù hợp, Bông gạc, cồn, dung dịch sát khuẩn tay nhanh, Khay tiêm, pince, Hộp chống sốc, Hộp đựng vật sắc nhọn và túi – thùng đựng rác theo quy định", score: 1 },
+          { tt: "6", text: "Kiểm tra lại xem đã đủ dụng cụ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Rửa tay/sát khuẩn tay nhanh", score: 1 },
+          { section: "8. Pha thuốc:" },
+          { tt: "8.1", text: "Kiểm tra lại lọ thuốc, mở nắp lọ thuốc, sát khuẩn nắp lọ thuốc nếu cần, để khô", score: 0.5 },
+          { tt: "8.2", text: "Sát khuẩn đầu ống nước cất, bẻ ống thuốc bằng bông(gạc) vô khuẩn", score: 1 },
+          { tt: "8.3", text: "Xé vỏ bao bơm tiêm và thay kim lấy thuốc (đảm bảo kỹ thuật vô khuẩn)", score: 1 },
+          { tt: "8.4", text: "Lấy nước cất vào bơm tiêm đúng kỹ thuật (tay không chạm vào đốc kim, thân kim, pítông), đuổi khí", score: 1 },
+          { tt: "8.5", text: "Bơm nước cất vào lọ thuốc, không rút bơm tiêm ra mà cầm cả bơm tiêm và lọ thuốc lắc đều cho đến khi thuốc tan hết", score: 1 },
+          { tt: "8.6", text: "Dốc ngược lọ thuốc, di chuyển đầu kim xuống sát nút lọ thuốc và hút thuốc từ từ vào bơm tiêm (chú ý hút đủ lượng thuốc)", score: 1 },
+          { tt: "8.7", text: "Đổi kim, đuổi khí trong bao, để bơm kim tiêm trong khay tiêm", score: 0.5 },
+          { tt: "9", text: "Sát khuẩn tay nhanh (hoặc mang găng)", score: 0.5 },
+          { tt: "10", text: "Xác định vị trí tiêm: qua chạc ba hoặc qua đoạn cao su", score: 0.5 },
+          { tt: "11", text: "Sát khuẩn nắp chạc ba (hoặc đoạn cao su), vặn tháo nắp chạc ba, để ngửa nắp chạc ba trên khay tiêm (hoặc nắp vào kim tiêm)", score: 1 },
+          { tt: "12", text: "Lắp bơm tiêm vào chạc ba, hút thử xem có máu ra không", score: 1 },
+          { tt: "13", text: "Bơm thuốc chậm, theo dõi sắc mặt NB, hỏi cảm giác của NB", score: 0.5 },
+          { tt: "14", text: "Tháo bơm tiêm, sát khuẩn lại (nếu tiêm qua đoạn cao su), lắp lại chạc ba", score: 1 },
+          { tt: "15", text: "Giúp NB tư thế thoải mái, dặn dò những điều cần thiết", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "16", text: "Thu dọn dụng cụ, phân loại rác theo đúng quy định", score: 1 },
+          { tt: "17", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "18", text: "Ghi phiếu tiêm thuốc, chăm sóc, tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT04", num: "4", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "4. BẢNG KIỂM QUY TRÌNH TRUYỀN DỊCH TĨNH MẠCH BẰNG KIM LUỒN",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ: xem chỉ định, sự tương tác thuốc-thuốc, thuốc- thức ăn, thực hiện 6 đúng", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB về việc sắp làm, bảo NB đại tiểu tiện nếu cần", score: 1 },
+          { tt: "3", text: "Nhận định tình trạng NB: tiền sử dị ứng: thuốc và thức ăn, các bệnh về máu, da vùng truyền và tình trạng tĩnh mạch, cân nặng, tuổi, DHST, sự hiểu biết về thuốc…", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chuẩn bị dụng cụ và thuốc trên xe tiêm: Dịch truyền đúng chỉ định, Kim luồn cỡ số phù hợp, dây truyền, opstickin, chạc ba nếu cần, Bông, cồn, dung dịch sát khuẩn tay nhanh, găng sạch, Khay tiêm, pince, dây garo, băng dính, Hộp chống sốc, Phương tiện cố định NB", score: 1 },
+          { tt: "6", text: "Kiểm tra lại xem đã đủ dụng cụ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Sát khuẩn tay nhanh", score: 1 },
+          { tt: "8", text: "Kiểm tra lại dịch truyền, bật và sát khuẩn nút chai nếu cần, để khô", score: 1 },
+          { tt: "9", text: "Xé túi đựng dây truyền, khóa dây, cắm dây truyền vào chai dịch, gắn vào chạc ba (nếu cần)", score: 1 },
+          { tt: "10", text: "Treo chai dịch lên cọc truyền, bóp hút dịch vào 2/3 bầu lọc, đuổi khí, khóa dây truyền lại", score: 1 },
+          { tt: "11", text: "Chọn vị trí ven, đặt dây garô cách vị trí truyền 5-10cm", score: 0.5 },
+          { tt: "12", text: "Mang găng (hoặc sát khuẩn tay nhanh)", score: 1 },
+          { tt: "13", text: "Sát khuẩn vị trí truyền ĐK: 5-10cm (tối thiểu 2 lần)", score: 1 },
+          { tt: "14", text: "Lấy kim luồn ra khỏi vỏ (không chạm vào thân kim)", score: 1 },
+          { tt: "15", text: "Đâm kim vào tĩnh mạch:\n- Thì 1: Kéo căng da, đâm nhanh kim xuyên da (góc 10-15º, để ngửa mặt vát lên trên), khi thấy máu ra ở đốc kim (buồng báo) thì đẩy nhẹ khoảng 1mm vào lòng mạch\n- Thì 2: Hạ thấp thân kim, rút nòng kim ra khoảng 0,5-1cm, luồn nhẹ nhàng hết Catheter vào lòng mạch", score: 1 },
+          { tt: "16", text: "Tháo garô, ước lượng vị trí đầu kim luồn trong lòng mạch - dùng ngón tay đè nhẹ lên đầu kim luồn, rút bỏ nòng, nhanh chóng lắp dây truyền vào đầu kim luồn", score: 1 },
+          { tt: "17", text: "Tháo van cho dịch chảy kiểm tra", score: 0.5 },
+          { tt: "18", text: "Cố định đốc kim bằng Opstickin, dán băng dính thêm", score: 0.5 },
+          { tt: "19", text: "Giúp NB tư thế thoải mái, cố định chi đặt ven (nếu cần), dặn dò những điều cần thiết", score: 0.5 },
+          { tt: "20", text: "Điều chỉnh tốc độ truyền theo chỉ định", score: 0.5 },
+          { tt: "21", text: "Theo dõi NB, vị trí truyền, tốc độ truyền 2-3 phút", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "22", text: "Phân loại rác thải đúng quy định", score: 0.5 },
+          { tt: "24", text: "Khử khuẩn tại chỗ khay tiêm", score: 0.5 },
+          { tt: "25", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "26", text: "Ghi ngày tháng truyền lên băng dính, ghi hồ sơ và vào máy tiêu hao", score: 0.5 }
+        ]
+      },
+      {
+        id: "QT05", num: "5", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "5. BẢNG KIỂM QUY TRÌNH LĨNH MÁU",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ: xem chỉ định, sự tương tác thuốc-thuốc, thuốc- thức ăn, thực hiện 6 đúng", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB về việc sắp làm", score: 1 },
+          { tt: "3", text: "Kiểm tra DHST: M, HA, nhịp thở, nhiệt độ", score: 1 },
+          { tt: "4", text: "Nhận định tình trạng NB: tiền sử dị ứng: thuốc và thức ăn, các bệnh về máu, da vùng truyền, tình trạng tĩnh mạch, cân nặng, tuổi…", score: 1 },
+          { tt: "5", text: "Đọc lại các XN của NB: CTM, ĐM, nhóm máu", score: 1 },
+          { tt: "6", text: "Ghi sổ hoặc in phiếu lĩnh máu (BS ký)", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "7", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "8", text: "Thực hiện quy trình lấy 2ml máu tĩnh mạch bằng bơm tiêm (chú ý ghi đầy đủ họ tên, tuổi, nhóm máu, khoa phòng trên ống xét nghiệm màu xanh nước biển)", score: 2 },
+          { tt: "9", text: "Mang sổ hoặc phiếu lĩnh máu cùng với ống máu đến phòng máu để duyệt số lượng và làm xét nghiệm phát máu", score: 2 },
+          { tt: "10", text: "Hoàn thành thủ tục viện phí đối với số lượng máu được duyệt (chú ý hướng dẫn người nhà người bệnh)", score: 2 },
+          { tt: "11", text: "Mang hộp chuyên dụng đến phòng phát máu ngay sau khi nhận được thông báo lĩnh máu", score: 2 },
+          { tt: "12", text: "Làm thủ tục nhận máu tại phòng phát máu: kiểm tra, đối chiếu nhóm máu, số lượng, hạn dùng, màu sắc, tên người cho máu giữa sổ và túi máu. Ký xác nhận trên phiếu hoặc sổ", score: 2 },
+          { tt: "13", text: "Vận chuyển túi máu về buồng bệnh bằng hộp chuyên dụng", score: 1 },
+          { tt: "14", text: "Bảo quản túi máu tại buồng bệnh ở nhiệt độ 2º- 8ºC", score: 2 }
+        ]
+      },
+      {
+        id: "QT06", num: "6", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "6. BẢNG KIỂM QUY TRÌNH TRUYỀN MÁU",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ: xem chỉ định, sự tương tác thuốc-thuốc, thuốc- thức ăn, thực hiện 6 đúng", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB về việc sắp làm, bảo NB đại tiểu tiện nếu cần", score: 0.5 },
+          { tt: "3", text: "Kiểm tra DHST: M, HA, nhịp thở, nhiệt độ", score: 0.5 },
+          { tt: "4", text: "Nhận định tình trạng NB: tiền sử dị ứng: thuốc và thức ăn, các bệnh về máu, da vùng truyền, tình trạng tĩnh mạch, cân nặng, tuổi…", score: 0.5 },
+          { tt: "5", text: "Đọc lại các XN của NB: CTM, ĐM, nhóm máu", score: 0.5 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "6", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "10", text: "Chuẩn bị dụng cụ và thuốc trên xe tiêm: Dung dịch NaCl 0,9%, Kim luồn, dây truyền máu, opstickin, chạc ba, bơm tiêm 5ml, Bông, cồn, Povidine, găng sạch, Khay tiêm, dây garo, băng dính, Hộp chống sốc, Phiến đá men/thẻ định nhóm máu, Bộ huyết thanh mẫu Anti A, Anti B, Anti O, Que thủy tinh, Túi- hộp đựng chất thải", score: 1 },
+          { tt: "11", text: "Kiểm tra túi máu lần thứ 2: nhóm, số lượng, ký hiệu, ngày giờ lấy máu, người cho máu, sự nguyên vẹn, màu sắc của túi máu", score: 1 },
+          { tt: "12", text: "Đối chiếu phiếu lĩnh máu với túi máu", score: 0.5 },
+          { tt: "13", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "14", text: "Rửa tay/sát khuẩn tay nhanh", score: 0.5 },
+          { tt: "15", text: "Kiểm tra lại dịch truyền, bật và sát khuẩn nút chai nếu cần, để khô", score: 0.5 },
+          { tt: "16", text: "Xé túi đựng dây truyền, khóa dây, cắm dây truyền vào chai dịch, gắn vào chạc ba (nếu cần)", score: 0.5 },
+          { tt: "17", text: "Treo chai dịch lên cọc truyền, bóp hút dịch vào 2/3 bầu lọc, đuổi khí, khóa dây truyền lại", score: 0.5 },
+          { tt: "18", text: "Chọn vị trí ven, đặt dây garô cách vị trí truyền 5-10cm", score: 0.5 },
+          { tt: "19", text: "Mang găng (hoặc sát khuẩn tay nhanh)", score: 0.5 },
+          { tt: "20", text: "Sát khuẩn vị trí truyền ĐK: 5-10cm (tối thiểu 2 lần)", score: 0.5 },
+          { tt: "21", text: "Lấy kim luồn ra khỏi vỏ (không chạm vào thân kim)", score: 0.5 },
+          { tt: "22", text: "Đâm kim vào tĩnh mạch (Thì 1: góc 10-15º; Thì 2: hạ thấp thân kim, luồn hết Catheter)", score: 1 },
+          { tt: "23", text: "Tháo garô, đè nhẹ lên đầu kim luồn, rút bỏ nòng, nhanh chóng lắp bơm tiêm vào đầu kim luồn", score: 1 },
+          { tt: "24", text: "Kéo lui nòng bơm tiêm nhẹ nhàng để rút ra khoảng 1ml máu để làm XN định nhóm máu tại giường", score: 0.5 },
+          { tt: "25", text: "Tháo bơm tiêm, lắp dây truyền vào đầu kim luồn", score: 0.5 },
+          { tt: "26", text: "Tháo van cho dịch chảy kiểm tra", score: 0.5 },
+          { tt: "27", text: "Cố định đốc kim bằng Opstickin, dán băng dính thêm", score: 0.5 },
+          { tt: "28", text: "Định nhóm máu và làm phản ứng chéo tại giường", score: 0.5 },
+          { tt: "29", text: "Sau 2-3 phút, đọc kết quả định nhóm máu, nếu kết quả hòa hợp là được", score: 0.5 },
+          { tt: "30", text: "Làm ấm túi máu phù hợp với nhiệt độ cơ thể (<37º)", score: 0.5 },
+          { tt: "31", text: "Thay chai dịch truyền bằng túi máu, đặt miếng bông tẩm Povidine và dán băng dính che kín nút chai truyền", score: 0.5 },
+          { tt: "32", text: "Truyền chậm (2ml/phút) để theo dõi. Sau 15 phút nếu không có phản ứng gì thì điều chỉnh tốc độ theo chỉ định", score: 0.5 },
+          { tt: "33", text: "Giúp NB tư thế thoải mái, cố định chi đặt ven (nếu cần), dặn dò những điều cần thiết", score: 0.5 },
+          { tt: "34", text: "Theo dõi NB trong suốt quá trình truyền máu: DHST, dị ứng, tinh thần, nước tiểu…, phát hiện sớm các biến chứng", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "35", text: "Phân loại rác thải đúng quy định (phiếu định nhóm giữ lại sau 3h mới được bỏ đi)", score: 0.5 },
+          { tt: "36-38", text: "Thay găng, khử khuẩn tại chỗ khay tiêm và mặt trên xe tiêm bằng dung dịch Precept, tháo găng, rửa tay", score: 0.5 },
+          { tt: "39", text: "Ghi phiếu chăm sóc, phiếu truyền máu, tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT07", num: "7", category: "TIEM_TRUYEN", type: "SCALE_012", maxScore: 20,
+        title: "7. BẢNG KIỂM QUY TRÌNH LẤY MÁU TĨNH MẠCH LÀM XÉT NGHIỆM BẰNG BƠM TIÊM",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB, gia đình về việc làm", score: 1 },
+          { tt: "3", text: "Nhận định NB: hỏi tiền sử các bệnh về máu, tình trạng tĩnh mạch……", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chuẩn bị dụng cụ: Bơm kim tiêm phù hợp, lọ/ống nghiệm dán nhãn ghi rõ họ tên, tuổi, số giường, khoa phòng, Bông, cồn, dây garô, găng sạch, Khay tiêm, Túi- hộp đựng rác theo quy định", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "6", text: "Sát khuẩn tay nhanh/rửa tay", score: 0.5 },
+          { tt: "7", text: "Xé vỏ bao tiêm và thay kim lấy thuốc (đảm bảo kỹ thuật vô khuẩn), kiểm tra xem kim có thông không", score: 1 },
+          { tt: "8", text: "Cho NB nằm, ngồi ở tư thế thoải mái, bộc lộ vị trí lấy máu", score: 0.5 },
+          { tt: "9", text: "Buộc dây garo cách chỗ lấy máu 5-10cm", score: 1 },
+          { tt: "10", text: "Mang găng (hoặc sát khuẩn tay nhanh)", score: 1 },
+          { tt: "11", text: "Sát khuẩn vị trí lấy máu: ĐK: 5-10cm (tối thiểu 2 lần), để khô", score: 1 },
+          { tt: "12", text: "Đưa kim vào tĩnh mạch đúng kỹ thuật", score: 1 },
+          { tt: "13", text: "Kéo lui nòng nhẹ nhàng và rút đủ số máu cần thiết, tránh tạo bọt khí", score: 1 },
+          { tt: "14", text: "Tháo dây garo, rút kim ra đồng thời ấn nhẹ bông tiêm cầm máu", score: 1 },
+          { section: "15. Bơm máu vào ống:" },
+          { tt: "15.1", text: "Tháo kim", score: 0.5 },
+          { tt: "15.2", text: "Kiểm tra tên NB trên ống nghiệm", score: 1 },
+          { tt: "15.3", text: "Đặt bơm tiêm chếch với thành ống nghiệm góc 45º", score: 1 },
+          { tt: "15.4", text: "Bơm máu nhẹ nhàng vào ống theo thứ tự: Ống miễn dịch (đỏ) → Đông máu Citrat (xanh lá) → Sinh hóa Heparin (đen) → CTM EDTA (tím) → Nhóm máu-HIV EDTA (xanh nước biển)", score: 1 },
+          { tt: "16", text: "Đậy nắp ống nghiệm, trộn đều nhẹ nhàng với chất chống đông tất cả các ống trên", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "17-18", text: "Thu dọn dụng cụ, phân loại rác thải đúng quy định, khử khuẩn tại chỗ khay tiêm bằng dung dịch Precept", score: 1 },
+          { tt: "19", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "20", text: "Gửi bệnh phẩm và giấy xét nghiệm đến phòng xét nghiệm", score: 0.5 },
+          { tt: "21", text: "Ghi hồ sơ và tiêu hao", score: 0.5 }
+        ]
+      },
+      {
+        id: "QT08", num: "8", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "8. BẢNG KIỂM QUY TRÌNH ĐẶT SONDE DẠ DÀY ĐƯỜNG MŨI",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra rõ hồ sơ: mục đích, chỉ định", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo và giải thích cho NB về việc sắp làm", score: 0.5 },
+          { tt: "3", text: "Nhận định người bệnh: Mạch, HA, tri giác, bụng, ngạt mũi?, polip mũi?, rối loạn đông máu?, viêm mũi? Máu mũi nếu chấn thương?…", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, mang khẩu trang, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chuẩn bị phương tiện dụng cụ: 1 khay chữ nhật gồm Sonde dạ dày (NL 12-18, TE 6-8, TN 8-12), Găng, gạc, tấm trải, khay quả đậu, bơm ăn 50ml, dầu Parafin (hoặc gel Jelly), Băng dính xé sẵn, nước muối, chai dẫn lưu, dây nối, ống nối, móc treo hoặc dây, ống nghe", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "6", text: "Giải thích và hướng dẫn để NB hợp tác: Nêu mục đích lợi ích, quy cách đặt sonde, những khó chịu có thể, khẳng định đặt thành công khi NB hợp tác", score: 1 },
+          { tt: "7", text: "Đặt tư thế NB thích hợp", score: 0.5 },
+          { tt: "8", text: "Trải tấm trải nilon quanh cổ ngực, đặt khay quả đậu vị trí thích hợp", score: 1 },
+          { tt: "9", text: "Tư thế ĐD: đứng cùng bên với tay thuận hoặc phía đầu NB", score: 1 },
+          { tt: "10", text: "Xé vỏ bao sonde dạ dày và bao gạc, giữ nguyên trong bao. Bẻ sẵn ống paraffin.", score: 1 },
+          { tt: "11", text: "Mang găng", score: 0.5 },
+          { tt: "12", text: "Lấy miếng gạc tẩm nước muối lau rửa sạch từng lỗ mũi", score: 0.5 },
+          { tt: "13", text: "Lấy sonde ra khỏi bao, đo và đánh dấu chiều dài sonde (cánh mũi - dái tai - mũi ức)", score: 1 },
+          { tt: "14", text: "Gấp khóa đầu ngoài sonde, tay trái cuộn sonde để lại một đoạn 10cm", score: 1 },
+          { tt: "15", text: "Dùng gạc tẩm paraffin bôi trơn 10cm đầu sonde (giữ nguyên miếng gạc đó để tiếp tục bôi trơn trong quá trình đặt)", score: 0.5 },
+          { tt: "16", text: "Thông báo với NB bắt đầu kỹ thuật", score: 0.5 },
+          { tt: "17", text: "Đặt sonde: Thì 1 vén cánh mũi đưa vuông góc vào đến miệng (5-7cm); Thì 2 hướng dẫn NB nuốt, đưa vào theo nhịp nuốt (5cm/nhịp) đến chỗ đánh dấu thì dừng lại", score: 1 },
+          { tt: "18", text: "Kiểm tra sonde: dùng bơm ăn hút thử hoặc bơm mạnh qua sonde đồng thời đặt ống nghe ở thượng vị", score: 1 },
+          { tt: "19", text: "Dùng gạc khô lau mũi mồm NB và cố định sonde bằng băng dính", score: 1 },
+          { tt: "20", text: "Nối sonde vào chai rồi treo vào thành giường ở mức bằng hoặc thấp hơn bụng người bệnh (nếu dẫn lưu dịch). Hoặc khóa đầu sonde rồi bọc ngoài bằng gạc sạch (nếu bơm ăn)", score: 1 },
+          { tt: "21", text: "Đặt lại tư thế NB thoải mái, dặn dò", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "22", text: "Thu dọn dụng cụ, phân loại rác theo đúng quy định", score: 1 },
+          { tt: "23", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "24", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT09", num: "9", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "9. BẢNG KIỂM QUY TRÌNH ĐẶT SONDE TIỂU (ĐIỀU KIỆN: 02 ĐIỀU DƯỠNG)",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra rõ hồ sơ: mục đích, chỉ định", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo, giải thích NB về việc sắp làm", score: 1 },
+          { tt: "3", text: "Nhận định NB: tuổi, giới, tiền sử tiết niệu, chấn thương……", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Dụng cụ để vệ sinh: khay sạch đựng gạc, găng sạch, nước muối sinh lý, xà phòng (nếu cần), tấm trải nilon hoặc tấm lót, bô dẹt (nếu cần)", score: 0.5 },
+          { tt: "6", text: "Dụng cụ để thực hiện thủ thuật: Ống sonde Nelaton/Foley số 8-20, túi nước tiểu, tấm trải nilon, toan đắp, Bộ thông tiểu vô trùng, opstickin, gạc vô trùng, Povidin, nước cất, cồn 70, kéo, băng dính xé sẵn, lọ cắm pince, móc treo túi nước tiểu, hộp đựng bệnh phẩm", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Kéo rèm che, bộc lộ và nhận định BPSD: nhiễm khuẩn, chấn thương, u phì đại…", score: 0.5 },
+          { tt: "8", text: "Làm vệ sinh bộ phận sinh dục: đặt tấm nilon/bô dẹt, vệ sinh từ trên xuống dưới, từ trong ra ngoài, lau khô, bỏ bô dẹt", score: 1 },
+          { tt: "9", text: "Phủ toan đắp đảm bảo kín đáo cho NB", score: 0.5 },
+          { tt: "10", text: "Tháo găng, rửa tay ngoại khoa", score: 1 },
+          { tt: "11", text: "Mở bộ thông tiểu vô trùng lên tầng 1 xe thủ thuật đã được trải nilon, dùng pince sắp xếp dụng cụ trong gói, xé túi đựng nước tiểu, sonde vào bộ thông tiểu vô trùng", score: 1 },
+          { tt: "12", text: "Bỏ toan đắp trên người bệnh", score: 0.5 },
+          { tt: "13", text: "Sát khuẩn tay nhanh, đi găng vô trùng", score: 1 },
+          { tt: "14", text: "Sát khuẩn bộ phận sinh dục bằng gạc tẩm Povidine (người phụ giúp lấy Povidine): Nữ (lỗ niệu đạo - môi bé - môi lớn); Nam (miệng sáo - quy đầu - khe bao quy đầu - thân DV - rộng ra xung quanh, lót gạc)", score: 1 },
+          { tt: "15", text: "Thay găng vô trùng", score: 1 },
+          { tt: "16", text: "Trải toan có lỗ", score: 0.5 },
+          { tt: "17", text: "Lấy bơm tiêm (người phụ xé vỏ), lắp túi nước tiểu với sonde, lấy 10ml nước cất, kiểm tra cuff, bôi trơn đầu ống sonde bằng dầu", score: 1 },
+          { tt: "18", text: "Đặt sonde vào niệu đạo (Nam: nâng DV 90º đưa 10cm hạ xuống đưa tiếp; Nữ: đưa nhẹ nhàng vào lỗ niệu đạo; thấy nước tiểu chảy ra đưa thêm cách chạc 3 khoảng 5-10cm)", score: 1 },
+          { tt: "19", text: "Bơm cuff (bơm 10ml nước cất), kéo nhẹ sonde ra ngoài, khi có lực cản thì dừng lại, kéo nhẹ da trùm quy đầu", score: 1 },
+          { tt: "20", text: "Bọc chỗ nối giữa sonde và túi bằng Opstickin, bỏ toan lỗ", score: 0.5 },
+          { tt: "21", text: "Cố định sonde lên đùi NB ở nếp bẹn và treo túi nước tiểu lên thành giường (người phụ giúp lấy băng dính)", score: 0.5 },
+          { tt: "22", text: "Giúp NB tư thế thoải mái, dặn dò những điều cần thiết", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "23", text: "Thu dọn dụng cụ, phân loại rác theo quy định", score: 0.5 },
+          { tt: "24", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "25", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT10", num: "10", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "10. BẢNG KIỂM QUY TRÌNH ĐẶT SONDE TIỂU (ĐIỀU KIỆN: 01 ĐIỀU DƯỠNG)",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra rõ hồ sơ: mục đích, chỉ định", score: 0.5 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo, giải thích NB về việc sắp làm", score: 0.5 },
+          { tt: "3", text: "Nhận định NB: tuổi, giới, tiền sử tiết niệu, chấn thương……", score: 0.5 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "5", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "6", text: "Dụng cụ để vệ sinh: khay sạch đựng gạc, găng sạch, nước muối sinh lý, xà phòng (nếu cần), tấm trải nilon hoặc tấm lót, bô dẹt (nếu cần)", score: 0.5 },
+          { tt: "7", text: "Dụng cụ thực hiện thủ thuật: Ống sonde Nelaton/Foley 8-20, túi nước tiểu, tấm trải nilon, toan đắp, Bộ thông tiểu vô trùng, opstickin, gạc vô trùng, kim lấy thuốc, Povidin, nước cất, cồn 70, kéo, băng dính, lọ cắm pince, móc treo túi nước tiểu, ống- hộp đựng bệnh phẩm", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "8", text: "Kéo rèm che, bộc lộ và nhận định BPSD: nhiễm khuẩn, chấn thương, u phì đại…", score: 0.5 },
+          { tt: "9", text: "Làm vệ sinh bộ phận sinh dục: đặt tấm nilon, bô dẹt, vệ sinh từ trên xuống dưới, từ trong ra ngoài, lau khô, bỏ bô dẹt", score: 1 },
+          { tt: "10", text: "Phủ toan đắp đảm bảo kín đáo cho NB", score: 0.5 },
+          { tt: "11", text: "Tháo găng, rửa tay ngoại khoa", score: 1 },
+          { tt: "12", text: "Mở bộ thông tiểu vô trùng lên tầng 1 xe thủ thuật đã trải nilon, dùng pince sắp xếp dụng cụ trong gói, xé túi đựng nước tiểu, sonde và bơm tiêm 10ml – kim lấy thuốc, opstickin vào bộ thông tiểu vô trùng", score: 1 },
+          { tt: "13", text: "Lấy Povidine vào gạc đủ dùng", score: 0.5 },
+          { tt: "14", text: "Bẻ ống nước cất, đặt lên bàn thủ thuật. Xé sẵn băng dính.", score: 0.5 },
+          { tt: "15", text: "Bỏ toan đắp trên người bệnh", score: 0.5 },
+          { tt: "16", text: "Rửa tay/ sát khuẩn tay nhanh, đi găng vô trùng", score: 1 },
+          { tt: "17", text: "Lấy nước cất vào bơm tiêm 10ml", score: 1 },
+          { tt: "18", text: "Sát khuẩn bộ phận sinh dục bằng gạc đã tẩm Povidine (Nữ: lỗ niệu đạo- môi bé- môi lớn; Nam: miệng sáo- quy đầu- khe bao quy đầu- thân DV- rộng ra xung quanh, lót gạc)", score: 1 },
+          { tt: "19", text: "Thay găng vô trùng", score: 0.5 },
+          { tt: "20", text: "Trải toan có lỗ", score: 0.5 },
+          { tt: "21", text: "Lắp túi nước tiểu với sonde, kiểm tra cuff bằng bơm tiêm đã có nước cất, bôi trơn đầu ống sonde bằng dầu", score: 1 },
+          { tt: "22", text: "Đặt sonde vào niệu đạo (Nam: nâng DV 90º đưa 10cm hạ xuống đưa tiếp; Nữ: bộc lộ lỗ niệu đạo đưa nhẹ nhàng; thấy nước tiểu chảy ra đưa đến cách chạc 3 khoảng 5-10cm)", score: 1 },
+          { tt: "23", text: "Bơm cuff (bơm 10ml nước cất), kéo nhẹ sonde ra ngoài, khi có lực cản thì dừng lại, kéo nhẹ da trùm quy đầu", score: 1 },
+          { tt: "24", text: "Bọc chỗ nối giữa sonde và túi bằng Opstickin, bỏ toan lỗ", score: 0.5 },
+          { tt: "25", text: "Cố định sonde lên đùi NB ở thành bẹn và treo túi nước tiểu lên thành giường", score: 0.5 },
+          { tt: "26", text: "Giúp NB tư thế thoải mái, dặn dò những điều cần thiết", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "27", text: "Thu dọn dụng cụ, phân loại rác theo quy định", score: 0.5 },
+          { tt: "28", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "29", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT11", num: "11", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "11. BẢNG KIỂM QUY TRÌNH THAY BĂNG THƯỜNG QUY",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên ĐD, thông báo, giải thích cho NB về việc sắp làm", score: 1 },
+          { tt: "3", text: "Nhận định tình trạng NB: DHST, tri giác, vị trí, số lượng, đặc điểm vết thương, tiền sử dị ứng (thuốc, băng dính)", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Sắp xếp dụng cụ - thuốc trên xe băng: Hộp dụng cụ vô khuẩn (01 kẹp phẫu tích, 03 pince, 01 kéo cắt chỉ, 01 kéo cắt băng), Povidin, nước muối, oxy già, cồn 70, ether, sát khuẩn tay nhanh, băng gạc, băng cuộn, găng sạch, găng vô khuẩn, băng dính, bơm tiêm, nilon đựng rác, hộp chống sốc, chậu ngâm dụng cụ, thùng rác, hộp vật sắc nhọn", score: 1 },
+          { tt: "6", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Đặt NB tư thế thích hợp, bộc lộ vị trí vết thương, đặt tấm lót dưới vùng thay băng, để túi nilon đựng gạc bẩn ở vị trí phù hợp", score: 1 },
+          { tt: "8-9", text: "Rửa tay (hoặc sát khuẩn tay nhanh), mở hộp dụng cụ, sắp xếp dụng cụ hợp lý, xé gạc củ ấu cho vào hộp (chú ý không chạm tay vào gạc)", score: 1 },
+          { tt: "10", text: "Bóc tháo băng bẩn (dùng pince hoặc dùng tay mang găng), bỏ pince bẩn", score: 1 },
+          { tt: "11", text: "Nhận định tình trạng vết thương (kích thước, độ sâu, bề mặt VT, tình trạng tiết dịch, màu sắc, tiến triển lành VT, mùi, vùng da xung quanh, loại VT) & Ra quyết định chăm sóc, lựa chọn gạc phù hợp", score: 1 },
+          { tt: "12", text: "Thay găng", score: 1 },
+          { tt: "13", text: "Làm sạch vết thương (dùng pince thứ 2): rửa bằng nước muối, oxy già hay cắt lọc tổ chức hoại tử…, theo dõi sắc mặt, hỏi cảm giác NB; nguyên tắc: từ sạch đến bẩn, từ trên xuống dưới, từ bên đối diện trước", score: 1 },
+          { tt: "14", text: "Thấm khô vết thương đúng kỹ thuật. Bỏ pince 2", score: 1 },
+          { tt: "15", text: "Sát khuẩn vết thương bằng Povidine đúng kỹ thuật (lau lại bằng nước muối nếu cần)", score: 1 },
+          { tt: "16", text: "Đặt loại gạc phù hợp vào vết thương và băng vết thương đúng kỹ thuật", score: 1 },
+          { tt: "17", text: "Thông báo cho NB biết tình trạng vết thương, giúp NB về tư thế thoải mái", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "18", text: "Thu dọn dụng cụ (ngâm toàn bộ dụng cụ vào dung dịch khử khuẩn), phân loại rác thải đúng quy định", score: 1 },
+          { tt: "19", text: "Thay găng", score: 0.5 },
+          { tt: "20", text: "Khử khuẩn tầng 1 xe băng và bên ngoài các lọ Povidine, cồn, nước muối… bằng dung dịch Precept", score: 1 },
+          { tt: "21", text: "Tháo găng, rửa tay", score: 1 },
+          { tt: "22", text: "Ghi hồ sơ: tình trạng vết thương, tiến trình thủ thuật, tiêu hao…", score: 1 }
+        ]
+      },
+      {
+        id: "QT12", num: "12", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "12. BẢNG KIỂM QUY TRÌNH THAY BĂNG VÀ RÚT DẪN LƯU",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 0.5 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên ĐD, thông báo và giải thích cho NB về kỹ thuật sắp làm", score: 0.5 },
+          { tt: "3", text: "Nhận định tình trạng NB: DHST, tri giác, vị trí, số lượng, đặc điểm vết thương, dẫn lưu (đặc điểm DL, màu sắc, số lượng dịch), tiền sử dị ứng", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang, rửa tay", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Sắp xếp dụng cụ - thuốc trên xe băng (Hộp dụng cụ vô khuẩn: 01 kẹp phẫu tích, 03 pince, 01 kéo cắt chỉ, 01 kéo cắt băng; Povidin, nước muối, oxy già, cồn 70, ether, gạc, găng, hộp chống sốc, chậu ngâm dụng cụ, thùng rác...)", score: 1 },
+          { tt: "6", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Đặt NB tư thế thích hợp, bộc lộ vị trí vết thương, đặt tấm lót dưới vùng thay băng, để túi nilon đựng gạc bẩn ở vị trí phù hợp", score: 1 },
+          { tt: "8", text: "Rửa tay (hoặc sát khuẩn tay nhanh)", score: 1 },
+          { tt: "9", text: "Mở hộp dụng cụ, sắp xếp dụng cụ hợp lý, xé gạc cho vào hộp (chú ý không chạm tay vào gạc)", score: 1 },
+          { tt: "10", text: "Bóc tháo băng bẩn (dùng pince hoặc dùng tay mang găng), bỏ pince bẩn", score: 1 },
+          { tt: "11", text: "Nhận định tình trạng vết thương & Ra quyết định chăm sóc, lựa chọn gạc sử dụng phù hợp", score: 1 },
+          { tt: "12", text: "Thay găng", score: 0.5 },
+          { tt: "13", text: "Làm sạch vết thương và chân dẫn lưu (dùng pince thứ 2): từ sạch đến bẩn, từ trên xuống dưới, từ bên đối diện trước, từ chân dẫn lưu ra ngoài theo hình xoáy ốc. Rửa thêm đoạn dẫn lưu khoảng 10cm", score: 1 },
+          { tt: "14", text: "Thấm khô vết thương và chân dẫn lưu đúng kỹ thuật", score: 0.5 },
+          { tt: "15", text: "Sát khuẩn vết thương, chân dẫn lưu, đoạn dẫn lưu khoảng 10cm đúng kỹ thuật", score: 1 },
+          { tt: "16", text: "Cắt chỉ chân dẫn lưu đúng kỹ thuật (nhấc nút chỉ, luồn một bên mũi kéo vào chân chỉ sát mặt da, cắt đứt chỉ, kéo nút chỉ ra khỏi vết thương)", score: 1 },
+          { tt: "17", text: "Rút dẫn lưu: dùng pince kẹp dẫn lưu và rút từ từ (vừa rút vừa xoay nếu là dẫn lưu ổ bụng, không để rơi dẫn lưu ra ngoài), bỏ pince thứ 2", score: 1 },
+          { tt: "18", text: "Sát khuẩn lại vết thương và chân dẫn lưu (dùng pince thứ 3)", score: 1 },
+          { tt: "19", text: "Đặt loại gạc phù hợp vào vết thương và băng vết thương đúng kỹ thuật", score: 1 },
+          { tt: "20", text: "Thông báo cho NB biết tình trạng vết thương, giúp NB về tư thế thoải mái", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "21", text: "Thu dọn dụng cụ (ngâm toàn bộ dụng cụ vào dung dịch khử khuẩn), phân loại rác thải đúng quy định", score: 1 },
+          { tt: "22", text: "Thay găng", score: 0.5 },
+          { tt: "23", text: "Khử khuẩn tầng 1 xe băng và bên ngoài các lọ Povidine, cồn, nước muối… bằng dung dịch Precept", score: 0.5 },
+          { tt: "24", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "26", text: "Ghi hồ sơ: tình trạng vết thương, tiến trình thủ thuật, tiêu hao…", score: 1 }
+        ]
+      },
+      {
+        id: "QT13", num: "13", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "13. BẢNG KIỂM QUY TRÌNH CẮT CHỈ VẾT THƯƠNG",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định", score: 0.5 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên ĐD, thông báo, giải thích cho NB về việc sắp làm", score: 0.5 },
+          { tt: "3", text: "Nhận định tình trạng NB: DHST, tri giác, vị trí, số lượng, đặc điểm vết thương, tiền sử dị ứng (thuốc, băng dính)", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Sắp xếp dụng cụ - thuốc trên xe băng (Hộp dụng cụ vô khuẩn, Povidin, nước muối, oxy già, cồn 70, ether, băng gạc, găng, hộp chống sốc, chậu ngâm dụng cụ, thùng rác, hộp vật sắc nhọn)", score: 1 },
+          { tt: "6", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "7", text: "Đặt NB tư thế thích hợp, bộc lộ vị trí vết thương, đặt tấm lót dưới vùng thay băng, để túi nilon đựng gạc bẩn ở vị trí phù hợp", score: 1 },
+          { tt: "8", text: "Rửa tay (hoặc sát khuẩn tay nhanh)", score: 1 },
+          { tt: "9", text: "Mở hộp dụng cụ, sắp xếp dụng cụ hợp lý, xé gạc cho vào hộp (chú ý không chạm tay vào gạc)", score: 1 },
+          { tt: "10", text: "Bóc tháo băng bẩn (dùng pince hoặc dùng tay mang găng), bỏ pince bẩn", score: 1 },
+          { tt: "11", text: "Nhận định tình trạng vết thương: Nếu liền tốt tiến hành thay băng cắt chỉ; nếu không bình thường báo bác sĩ cho chỉ định", score: 1 },
+          { tt: "12", text: "Thay găng", score: 0.5 },
+          { tt: "13", text: "Rửa vết thương bằng nước muối đúng kỹ thuật (từ sạch đến bẩn, từ trên xuống dưới, từ trong ra ngoài)", score: 1 },
+          { tt: "14", text: "Thấm khô vết thương đúng kỹ thuật. Bỏ pince 2", score: 1 },
+          { tt: "15", text: "Sát khuẩn vết thương bằng Povidine đúng kỹ thuật", score: 1 },
+          { tt: "16", text: "Đặt miếng gạc vô khuẩn gần sát vết thương", score: 0.5 },
+          { tt: "17", text: "Cắt chỉ vết thương đúng kỹ thuật (Vết khâu rời / Vết khâu bằng móc kim loại / Vết khâu liên tục hay khâu vắt), chú ý quan sát và động viên NB", score: 1 },
+          { tt: "18", text: "Sát khuẩn lại vết thương bằng Povidine", score: 1 },
+          { tt: "19", text: "Đặt gạc và băng lại vết thương nếu cần", score: 1 },
+          { tt: "20", text: "Thông báo cho NB biết tình trạng vết thương, giúp NB về tư thế thoải mái", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "21", text: "Thu dọn dụng cụ (ngâm toàn bộ dụng cụ vào dung dịch khử khuẩn), phân loại rác thải đúng quy định", score: 0.5 },
+          { tt: "22", text: "Thay găng", score: 0.5 },
+          { tt: "23", text: "Khử khuẩn tầng 1 xe băng và bên ngoài các lọ Povidine, cồn, nước muối… bằng dung dịch Precept", score: 0.5 },
+          { tt: "24", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "25", text: "Ghi hồ sơ: tình trạng vết thương, tiến trình thủ thuật, tiêu hao…", score: 1 }
+        ]
+      },
+      {
+        id: "QT14", num: "14", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 20,
+        title: "14. BẢNG KIỂM QUY TRÌNH HÚT ĐỜM DÃI ĐƯỜNG MIỆNG HẦU",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định tình trạng NB: tăng tiết dịch, tắc nghẽn đường hô hấp", score: 1 },
+          { tt: "2", text: "Thông báo, giải thích cho NB về thủ thuật sắp làm", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Đội mũ, đeo khẩu trang, kính bảo hộ nếu cần, rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "Chuẩn bị dụng cụ, phương tiện: Máy hút áp lực phù hợp (NL: -80 đến -120mmHg; TE: -60 đến -80mmHg), Dây nối và ống nối khấc ngâm Precept, 01 sonde hút (NL 12-18; TE 5-10), 01 chai nước muối rửa, Găng sạch, giấy vệ sinh/gạc, canyl MayO, Hệ thống Oxygen, bộ khí dung", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Khí dung cho NB bằng dung dịch nước muối sinh lý 0,9% (nếu cần)", score: 0.5 },
+          { tt: "6", text: "Để NB ở tư thế phù hợp, đặt Canyl MayO nếu cần, đặt giấy vệ sinh hoặc gạc trước ngực NB", score: 1 },
+          { tt: "7", text: "Bật sẵn máy hút (nếu máy hút có bàn đạp)", score: 0.5 },
+          { tt: "8", text: "Mở nắp chai nước muối rửa", score: 1 },
+          { tt: "9", text: "Xé để lộ đầu sonde hút, phần còn lại giữ nguyên trong bao", score: 1 },
+          { tt: "10", text: "Đi găng sạch", score: 0.5 },
+          { tt: "11", text: "Tay thuận rút sonde hút từ bao (chú ý tránh nhiễm bẩn vào đầu sonde hút)", score: 1 },
+          { tt: "12", text: "Tay còn lại nối ống nối với sonde hút", score: 1 },
+          { tt: "13", text: "Hút nước từ chai nước muối rửa (để kiểm tra máy và tráng ống hút)", score: 1 },
+          { section: "14. Tiến hành hút:" },
+          { tt: "14.1", text: "Gập đầu sonde hút, luồn ống hút vào trong miệng xuống đến họng (độ dài = từ cung răng tới dái tai) thì mở tay gập sonde, di chuyển ống hút xung quanh miệng, động viên NB ho", score: 1 },
+          { tt: "14.2", text: "Hút nước từ chai nước muối rửa cho đến khi ống hút, ống nối sạch dịch tiết", score: 1 },
+          { tt: "14.3", text: "Nhận định lại NB để tiếp tục hút cho đến khi sạch đờm dãi", score: 1 },
+          { tt: "15", text: "Tắt máy hút, lau mặt cho NB", score: 0.5 },
+          { tt: "16", text: "Đặt NB về tư thế thích hợp, thở Oxy nếu có chỉ định", score: 1 },
+          { tt: "17", text: "Đánh giá lại NB về hô hấp, tuần hoàn, so sánh trước và sau khi hút", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "18", text: "Thu dọn dụng cụ: Sonde hút bỏ đi sau mỗi lần hút; Dây máy hút và ống nối tráng bằng Precept và ngâm đầu ống nối vào đó; Sau 24h khử khuẩn bình hút, dây, ống nối", score: 1 },
+          { tt: "19", text: "Tháo găng, rửa tay", score: 1 },
+          { tt: "20", text: "Ghi hồ sơ: thời gian hút, đặc điểm, chất dịch hút ra và kết quả hút", score: 1 }
+        ]
+      },
+      {
+        id: "QT15", num: "15", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 20,
+        title: "15. BẢNG KIỂM QUY TRÌNH HÚT ĐỜM DÃI ĐƯỜNG MŨI HẦU",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định tình trạng NB: tăng tiết dịch, tắc nghẽn đường hô hấp", score: 1 },
+          { tt: "2", text: "Thông báo, giải thích cho NB về thủ thuật sắp làm", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Đội mũ, đeo khẩu trang, kính bảo hộ nếu cần, rửa tay", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "Chuẩn bị dụng cụ, phương tiện: Máy hút áp lực phù hợp (NL: -80 đến -120mmHg; TE: -60 đến -80mmHg), Dây nối & ống nối khấc ngâm Precept, 01 sonde hút (NL 12-18; TE 5-10), 01 chai nước muối rửa, dầu bôi trơn, Găng sạch, giấy vệ sinh, gạc, canyl mayo, Oxygen, bộ khí dung", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Khí dung cho NB bằng dung dịch nước muối sinh lý 0,9% (nếu cần)", score: 0.5 },
+          { tt: "6", text: "Đặt NB ở tư thế phù hợp, đặt giấy vệ sinh hoặc gạc trước ngực NB", score: 0.5 },
+          { tt: "7", text: "Bật sẵn máy hút (nếu máy hút có bàn đạp)", score: 0.5 },
+          { tt: "8", text: "Mở nắp chai nước muối rửa", score: 0.5 },
+          { tt: "9", text: "Xé để lộ đầu sonde hút, phần còn lại giữ nguyên trong bao", score: 1 },
+          { tt: "10", text: "Lấy dầu bôi trơn vào gạc", score: 0.5 },
+          { tt: "11", text: "Đi găng sạch", score: 0.5 },
+          { tt: "12", text: "Tay thuận rút sonde hút từ bao (chú ý tránh nhiễm bẩn vào đầu sonde hút)", score: 1 },
+          { tt: "13", text: "Tay còn lại nối ống nối vào sonde hút", score: 1 },
+          { tt: "14", text: "Hút nước từ chai nước muối rửa (để kiểm tra máy và tráng ống hút)", score: 1 },
+          { tt: "15", text: "Bôi trơn đầu sonde hút", score: 0.5 },
+          { section: "16.1 Hút mũi hầu:" },
+          { tt: "16.1a", text: "Tháo dây Oxy (nếu có)", score: 0.5 },
+          { tt: "16.1b", text: "Gập đầu sonde hút, luồn ống hút vào trong mũi và dốc xuống dưới họng khi NB đang hít thở (độ dài = từ cánh mũi tới dái tai), mở tay gập sonde, từ từ rút ống hút ra, vừa rút vừa xoay ống", score: 1 },
+          { tt: "16.1c", text: "Hút nước từ chai nước muối rửa cho đến khi ống hút, ống nối sạch dịch tiết", score: 0.5 },
+          { tt: "16.1d", text: "Nhận định lại NB để tiếp tục hút cho đến khi sạch đờm dãi, mỗi lần hút từ 10-15s", score: 1 },
+          { tt: "16.2", text: "Hút miệng hầu để làm sạch dịch tiết trong miệng (vẫn dùng sonde hút mũi hầu)", score: 1 },
+          { tt: "17", text: "Tắt máy hút, lau mặt cho NB", score: 0.5 },
+          { tt: "18", text: "Đặt NB về tư thế thích hợp, thở Oxy nếu có chỉ định", score: 0.5 },
+          { tt: "19", text: "Đánh giá lại NB về hô hấp, tuần hoàn, so sánh trước và sau khi hút (hỏi cảm giác, động viên NB)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "20", text: "Thu dọn dụng cụ: Sonde hút bỏ đi; Dây máy hút và ống nối tráng bằng Precept và ngâm đầu ống nối; Sau 24h khử khuẩn bình hút, dây, ống nối", score: 1 },
+          { tt: "21", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "22", text: "Ghi hồ sơ: thời gian hút, đặc điểm, chất dịch hút ra và kết quả hút", score: 1 }
+        ]
+      },
+      {
+        id: "QT16", num: "16", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 20,
+        title: "16. BẢNG KIỂM QUY TRÌNH HÚT ĐỜM DÃI KHÍ QUẢN (QUA ỐNG NKQ HOẶC MỞ KHÍ QUẢN)",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định tình trạng NB: tăng tiết dịch, tắc nghẽn đường hô hấp, cỡ ống NKQ", score: 1 },
+          { tt: "2", text: "Thông báo, giải thích cho NB về thủ thuật sắp làm", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Đội mũ, đeo khẩu trang, kính bảo hộ nếu cần, rửa tay", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "Chuẩn bị dụng cụ, phương tiện: Máy hút (NL: -80 đến -120mmHg; TE: -60 đến -80mmHg), dây nối, ống nối khấc ngâm Precept, 01 sonde hút (ĐK = 1/2 đến 2/3 ĐK ống NKQ), 01 chai nước muối rửa, dầu bôi trơn, găng vô khuẩn, găng sạch, giấy vệ sinh, gạc vô khuẩn, Ống nghe, bóng Ambu, hệ thống Oxygen", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Đặt NB ở tư thế phù hợp, đặt giấy vệ sinh hoặc gạc trước ngực NB", score: 0.5 },
+          { tt: "6", text: "Kiểm tra ống NKQ, canyl mở KQ còn đúng vị trí không (nghe phổi)", score: 1 },
+          { tt: "7", text: "Bật sẵn máy hút (nếu máy hút có bàn đạp)", score: 0.5 },
+          { tt: "8", text: "Mở nắp chai nước muối rửa", score: 0.5 },
+          { tt: "9", text: "Xé để lộ đầu sonde hút", score: 0.5 },
+          { tt: "10", text: "Lấy dầu bôi trơn vào gạc", score: 0.5 },
+          { tt: "11", text: "Đi găng vô khuẩn (một tay luôn để vô khuẩn và một tay sẽ bị nhiễm bẩn)", score: 0.5 },
+          { tt: "12", text: "Tay vô khuẩn rút sonde hút từ bao và cuộn trong tay (chú ý không chạm đầu sonde hút vào vùng không vô khuẩn)", score: 1 },
+          { tt: "13", text: "Tay còn lại nối ống nối với sonde hút", score: 0.5 },
+          { tt: "14", text: "Hút nước từ chai nước muối rửa (để kiểm tra máy và tráng ống hút)", score: 0.5 },
+          { tt: "15", text: "Bôi trơn đầu sonde hút", score: 0.5 },
+          { tt: "16", text: "Tháo máy thở và bóp bóng Oxy (bằng tay nhiễm bẩn)", score: 0.5 },
+          { section: "18.1 Hút khí quản:" },
+          { tt: "18.1a", text: "Gập đầu ống sonde, đưa nhẹ nhàng vào khoảng 3/4 hoặc thấy NB ho thì dừng lại, mở tay gập, từ từ rút ống hút ra, vừa rút vừa xoay sonde hút", score: 1 },
+          { tt: "18.1b", text: "Lắp lại máy thở hoặc bóp bóng nếu cần", score: 1 },
+          { tt: "18.1c", text: "Hút nước từ chai nước muối rửa cho đến khi ống hút, ống nối sạch dịch tiết", score: 1 },
+          { tt: "18.1d", text: "Nhận định lại NB để tiếp tục hút cho đến khi sạch dịch tiết (mỗi lần hút không quá 12s (NL) và 5s (TE), mỗi lần cách nhau 1 phút)", score: 0.5 },
+          { tt: "18.2", text: "Hút mũi hầu và miệng hầu để loại bỏ dịch tiết ở đường hô hấp trên (vẫn dùng sonde hút khí quản)", score: 2 },
+          { tt: "19", text: "Tắt máy hút, lau mặt cho NB, đặt NB về tư thế thích hợp", score: 0.5 },
+          { tt: "20", text: "Đánh giá lại toàn trạng NB: tuần hoàn, hô hấp, so sánh trước và sau khi hút", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "21", text: "Thu dọn dụng cụ: Sonde hút bỏ đi; Dây máy hút và ống nối tráng bằng Precept và ngâm đầu ống nối khấc; Sau 24h khử khuẩn bình hút, dây, ống nối", score: 1 },
+          { tt: "22", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "23", text: "Ghi hồ sơ", score: 0.5 }
+        ]
+      },
+      {
+        id: "QT17", num: "17", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 20,
+        title: "17. BẢNG KIỂM QUY TRÌNH CHO NGƯỜI BỆNH THỞ OXY BẰNG DÂY OXY 2 NHÁNH HOẶC MASK",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Chào hỏi, thông báo và giải thích cho NB - gia đình về thủ thuật sắp làm, về quy tắc an toàn trong khi thở Oxy", score: 1 },
+          { tt: "3", text: "Nhận định NB: hô hấp, tuần hoàn, kiểm tra sự thông thoáng của mũi", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Dây Oxy, mask, hệ thống dây nối, bình Oxy, áp lực kế, lưu lượng kế, Van Oxy, bình làm ẩm đựng nước sạch, Dụng cụ vệ sinh mũi: gạc, tăm bông, nước muối rửa…", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "6", text: "Đặt NB ở tư thế dễ thở", score: 1 },
+          { tt: "7", text: "Vệ sinh mũi, hút đờm dãi nếu cần", score: 1 },
+          { tt: "8", text: "Lắp ráp hệ thống Oxy", score: 2 },
+          { tt: "9", text: "Mở khóa điều chỉnh lưu lượng Oxy theo y lệnh, kiểm tra", score: 2 },
+          { tt: "10", text: "Đưa dây Oxy 2 nhánh vào 2 lỗ mũi (chú ý phần cong úp xuống phía dưới mũi) / hoặc úp mask", score: 1 },
+          { tt: "11", text: "Cố định dây Oxy", score: 1 },
+          { tt: "12", text: "Kiểm tra lại lưu lượng Oxy đúng chỉ định", score: 1 },
+          { tt: "13", text: "Đánh giá lại tình trạng NB: màu da, tình trạng hô hấp và các dấu hiệu khác (ngay sau thủ thuật và định kỳ sau thủ thuật). Chú ý khi có hơi trong mặt nạ phải tháo ra lau khô.", score: 2 },
+          { section: "*Thu dọn dụng cụ:" },
+          { tt: "14", text: "Thu dọn dụng cụ", score: 1 },
+          { tt: "15", text: "Rửa tay", score: 1 },
+          { tt: "16", text: "Ghi hồ sơ: tình trạng trước thở, thời gian bắt đầu, lưu lượng, tình trạng trong và sau khi thở Oxy", score: 1 }
+        ]
+      },
+      {
+        id: "QT18", num: "18", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "18. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY KÍN XƯƠNG CẲNG TAY BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB ở tư thế phù hợp (nằm hoặc ngồi), giải thích về thủ thuật sắp làm, động viên NB", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "2 nẹp gỗ (rộng 5-6cm): nẹp sau dài từ quá khuỷu tay đến mu bàn tay, nẹp trước từ nếp gấp khuỷu đến gan bàn tay; Bông gạc, băng cuộn, băng tam giác nếu có; Kéo cắt băng, hộp chống sốc, muối rửa, thuốc theo y lệnh", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng sạch", score: 1 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 1 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: Bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định ổ gãy; Lau rửa nhanh sạch chi gãy nếu bẩn", score: 2 },
+          { tt: "8", text: "Người phụ: một tay đỡ khuỷu, một tay nắm lấy bàn tay kéo nhẹ theo trục của chi", score: 1 },
+          { tt: "9", text: "Người chính đặt nẹp: Nẹp thứ nhất đặt ở mặt sau cẳng tay, đi từ quá mỏm khuỷu đến mu bàn tay; Nẹp thứ hai ở mặt trước cẳng tay đi từ nếp khuỷu đến gan bàn tay", score: 2 },
+          { tt: "10", text: "Lót bông, gạc vào vị trí tì đè", score: 1 },
+          { tt: "11", text: "Người chính: dùng băng cuộn cố định 2 nẹp với nhau theo thứ tự: trên ổ gãy, dưới ổ gãy, bàn tay, khuỷu (nếu cần). Chú ý: nút buộc trên nẹp, phía ngoài", score: 2 },
+          { tt: "12", text: "Treo cẳng tay trước ngực bằng băng cuộn/băng tam giác hoặc đặt tay dọc theo thân (nếu không gấp được khuỷu)", score: 1 },
+          { tt: "13", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc ngón tay), đánh giá lại toàn trạng (M, HA, TK và mạch máu, hỏi cảm giác NB xem có chặt không, nẹp tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "14", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 1 },
+          { tt: "15", text: "Tháo găng, rửa tay", score: 1 },
+          { tt: "16", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT20", num: "20", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "20. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY HỞ XƯƠNG CẲNG TAY BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB ở tư thế phù hợp (nằm hoặc ngồi), giải thích về thủ thuật sắp làm, động viên NB", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "2 nẹp gỗ (rộng 5-6cm): nẹp sau dài từ quá khuỷu tay đến mu bàn tay, nẹp trước từ nếp gấp khuỷu đến gan bàn tay; Bông gạc, băng cuộn, băng tam giác, hộp dụng cụ có gạc đủ dùng; Kéo cắt băng, hộp chống sốc, muối rửa, thuốc theo y lệnh", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng sạch", score: 1 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 1 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định tổn thương", score: 2 },
+          { tt: "8", text: "Người phụ: giữ, đỡ cố định chi gãy. Người chính: xử lý vết thương (Lót nilon dưới chi gãy, Lau rửa, sát trùng vết thương, Đắp gạc, băng vết thương)", score: 2 },
+          { tt: "9", text: "Lau rửa nhanh sạch chi gãy nếu bẩn", score: 1 },
+          { tt: "10", text: "Người phụ: một tay đỡ khuỷu, một tay nắm lấy bàn tay kéo nhẹ theo trục của chi (chú ý nếu gãy hở xương chồi ra ngoài vết thương thì không kéo đầu xương vào trong)", score: 1 },
+          { tt: "11", text: "Người chính đặt nẹp: Nẹp thứ nhất ở mặt sau cẳng tay (quá mỏm khuỷu đến mu bàn tay); Nẹp thứ hai ở mặt trước cẳng tay (nếp khuỷu đến gan bàn tay)", score: 1 },
+          { tt: "12", text: "Lót bông, gạc vào vị trí tì đè", score: 1 },
+          { tt: "13", text: "Người chính: dùng băng cuộn cố định 2 nẹp với nhau theo thứ tự: trên ổ gãy, dưới ổ gãy, bàn tay, khuỷu (nếu cần). Chú ý: nút buộc trên nẹp, phía ngoài", score: 1 },
+          { tt: "14", text: "Treo cẳng tay trước ngực bằng băng cuộn/băng tam giác hoặc đặt tay dọc theo thân (nếu không gấp được khuỷu)", score: 1 },
+          { tt: "15", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc ngón tay), đánh giá lại toàn trạng (M, HA, TK và mạch máu, hỏi cảm giác NB xem có chặt không, nẹp tạo thành khối thống nhất)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "17", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 0.5 },
+          { tt: "18", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "19", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT21", num: "21", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "21. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY KÍN XƯƠNG CÁNH TAY BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB ở tư thế thích hợp, giải thích về thủ thuật sắp làm, động viên", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "2 nẹp (rộng 5-6cm): 1 nẹp ngoài từ quá vai đến quá khuỷu tay, 1 nẹp dài từ hố nách đến quá khuỷu tay; Bông, gạc, băng cuộn; Kéo cắt băng, hộp chống sốc, muối rửa, thuốc theo y lệnh", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng", score: 0.5 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 1 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: Bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định ổ gãy; Lau rửa nhanh, sạch chi gãy nếu bẩn", score: 2 },
+          { tt: "8", text: "Người phụ: Một tay đỡ khuỷu, một tay đỡ cánh tay sát hõm nách, kéo nhẹ nhàng theo trục của cánh tay. Đỡ cẳng tay vuông góc với cánh tay (hoặc dọc theo thân nếu không gấp được khuỷu), quan sát NB", score: 2 },
+          { tt: "9", text: "Người chính đặt nẹp: Nẹp ngoài đi từ quá vai đến quá khuỷu tay; Nẹp trong đi từ hõm nách đến quá khuỷu tay", score: 2 },
+          { tt: "10", text: "Lót bông, gạc vào vị trí tì đè", score: 1 },
+          { tt: "11", text: "Người chính: dùng băng cuộn cố định 2 nẹp với nhau theo thứ tự: trên ổ gãy, dưới ổ gãy (nếu dọc thân cố định thêm dưới khớp khuỷu). Chú ý: nút buộc trên nẹp, phía ngoài", score: 2 },
+          { tt: "12", text: "Treo cẳng tay trước ngực bằng băng cuộn/băng tam giác (hoặc đặt tay dọc theo thân nếu không gấp được khuỷu)", score: 2 },
+          { tt: "13", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc, cảm giác), đánh giá lại toàn trạng (M, HA, TK và mạch máu…, hỏi cảm giác NB xem có chặt không, nẹp tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "14", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 0.5 },
+          { tt: "15", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "16", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT22", num: "22", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "22. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY HỞ XƯƠNG CÁNH TAY BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB ở tư thế thích hợp, giải thích về thủ thuật sắp làm, động viên", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "2 nẹp (rộng 5-6cm): 1 nẹp ngoài từ quá vai đến quá khuỷu tay, 1 nẹp từ hố nách đến quá khuỷu tay; Hộp dụng cụ cắt băng; Bông, gạc, băng cuộn, găng sạch; Kéo cắt băng, hộp chống sốc, muối rửa, thuốc theo y lệnh", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng", score: 0.5 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 1 },
+          { tt: "6b", text: "Người phụ: Một tay đỡ khuỷu, một tay đỡ cánh tay sát hõm nách, kéo nhẹ nhàng theo trục của cánh tay (Chú ý nếu gãy hở xương chồi ra ngoài vết thương thì không kéo đầu xương vào trong mà giữ nguyên tư thế gãy)", score: 2 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: Bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định tổn thương", score: 1 },
+          { tt: "8", text: "Người phụ: giữ, đỡ cố định chi gãy. Người chính: xử lý vết thương (Lót nilon dưới chi gãy, Lau rửa, sát trùng vết thương, Đắp gạc, băng vết thương)", score: 2 },
+          { tt: "9", text: "Lau rửa nhanh sạch chi gãy nếu bẩn", score: 1 },
+          { tt: "11", text: "Người chính đặt nẹp: Nẹp ngoài (sau) đi từ quá vai đến quá khuỷu tay; Nẹp trong (trước) đi từ hõm nách đến quá khuỷu tay", score: 1 },
+          { tt: "12", text: "Lót bông, gạc vào vị trí tì đè", score: 1 },
+          { tt: "13", text: "Người chính: dùng băng cuộn cố định 2 nẹp với nhau theo thứ tự: trên ổ gãy, dưới ổ gãy (nếu dọc theo thân cố định thêm dưới khớp khuỷu). Chú ý: nút buộc trên nẹp, phía ngoài", score: 2 },
+          { tt: "14", text: "Treo cẳng tay trước ngực bằng băng cuộn/băng tam giác (hoặc đặt tay dọc theo thân nếu không gấp được khuỷu)", score: 1 },
+          { tt: "15", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc, cảm giác), đánh giá lại toàn trạng (M, HA, TK và mạch máu, hỏi cảm giác NB xem có chặt không, tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "16", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 0.5 },
+          { tt: "17", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "18", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT23", num: "23", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "23. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY KÍN XƯƠNG CẲNG CHÂN BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định NB (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB nằm ngửa trên cáng, nền cứng, giải thích về thủ thuật sắp làm, động viên NB", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "3 nẹp dài từ giữa đùi đến quá gót chân (rộng 8-10cm, dày 8-10mm); Bông, gạc, băng cuộn, găng sạch; Kéo cắt băng, hộp chống sốc, muối rửa, thuốc theo y lệnh", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng", score: 1 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 1 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: Bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định ổ gãy; Lau rửa nhanh, sạch chi gãy nếu bẩn", score: 2 },
+          { tt: "8", text: "Người phụ 1: Tay T nắm cổ chân, tay P nắm bàn chân ở tư thế vuông góc với chi, kéo thẳng trục chi bằng lực liên tục không đổi (vừa kéo vừa quan sát và động viên NB). Người phụ 2: đỡ trên và dưới ổ gãy", score: 2 },
+          { tt: "9", text: "Người chính và người phụ 2: Đưa 1 nẹp vào dưới chi (từ giữa đùi đến gót), 1 nẹp mặt ngoài chi (từ giữa đùi đến mắt cá ngoài), 1 nẹp mặt trong chi (từ giữa đùi đến mắt cá trong)", score: 2 },
+          { tt: "10", text: "Lót bông, gạc vào vị trí tì đè", score: 1 },
+          { tt: "11", text: "Người phụ 2: hai tay ôm nắm 3 nẹp và chân thành một khối vững chắc", score: 1 },
+          { tt: "12", text: "Người chính: cố định 3 nẹp với nhau theo thứ tự: Băng bàn chân vuông góc với cẳng chân (băng số 8), Trên ổ gãy, Dưới ổ gãy, Trên khớp gối. Chú ý: nút buộc ở trên nẹp ngoài", score: 2 },
+          { tt: "13", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc, cảm giác), đánh giá lại toàn trạng (M, HA, TK và mạch máu, hỏi cảm giác NB xem có chặt không, nẹp và chi tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "14", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 1 },
+          { tt: "15", text: "Tháo găng, rửa tay", score: 1 },
+          { tt: "16", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT24", num: "24", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "24. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY HỞ XƯƠNG CẲNG CHÂN BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB nằm ngửa trên cáng, nền cứng, giải thích về thủ thuật sắp làm, động viên NB", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "3 nẹp dài từ giữa đùi đến quá gót chân (rộng 8-10cm, dày 8-10mm); Bông, gạc, băng cuộn, tấm trải nilon; Hộp dụng cụ cắt băng, găng sạch; Hộp chống sốc, Povidine, muối rửa, thuốc theo y lệnh", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng", score: 0.5 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 0.5 },
+          { tt: "7", text: "Người phụ: Giữ cố định chi gãy. Người chính: bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định tổn thương", score: 2 },
+          { tt: "8", text: "Người phụ: giữ, đỡ cố định chi gãy. Người chính: xử lý vết thương (Lót tấm trải nilon dưới chi gãy, Lau rửa, sát trùng vết thương, Đắp gạc, băng cố định vết thương)", score: 2 },
+          { tt: "9", text: "Lau rửa nhanh, sạch chi gãy nếu bẩn", score: 1 },
+          { tt: "10", text: "Người phụ 1: Tay T nắm cổ chân, tay P nắm bàn chân vuông góc với chi, kéo thẳng trục chi bằng lực liên tục không đổi (chú ý: nếu xương chồi ra ngoài vết thương thì không kéo đầu xương gãy vào trong mà giữ nguyên tư thế gãy). Người phụ 2: đỡ trên và dưới ổ gãy", score: 2 },
+          { tt: "11", text: "Người chính và người phụ 2: Đưa 1 nẹp vào dưới chi (từ giữa đùi đến gót), 1 nẹp mặt ngoài chi (từ giữa đùi đến mắt cá ngoài), 1 nẹp mặt trong chi (từ giữa đùi đến mắt cá trong)", score: 2 },
+          { tt: "12", text: "Lót bông, gạc vào vị trí tì đè", score: 0.5 },
+          { tt: "13", text: "Người phụ 2: hai tay ôm nắm 3 nẹp và chân thành một khối vững chắc", score: 1 },
+          { tt: "14", text: "Người chính: cố định 3 nẹp với nhau theo thứ tự: Băng bàn chân vuông góc với cẳng chân (băng số 8), Trên ổ gãy, Dưới ổ gãy, Trên khớp gối. Chú ý: nút buộc ở trên nẹp ngoài", score: 2 },
+          { tt: "15", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc, cảm giác), đánh giá lại toàn trạng (M, HA, TK và mạch máu…, hỏi cảm giác NB xem có chặt không, nẹp và chi tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "16", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 0.5 },
+          { tt: "17", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "18", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT25", num: "25", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "25. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY KÍN XƯƠNG ĐÙI BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định NB (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB nằm ngửa trên cáng- nền cứng, giải thích để NB hiểu và hợp tác thực hiện quy trình", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "3 nẹp gỗ (rộng 8-10cm, dày 8-10mm): 1 nẹp ngoài từ hõm nách đến gót chân, 1 nẹp sau từ thắt lưng đến gót chân, 1 nẹp trong từ bẹn đến quá gót chân; Bông, gạc, băng cuộn, găng sạch; Kéo cắt băng, hộp chống sốc, muối rửa, thuốc theo y lệnh", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng", score: 1 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 1 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: Bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định ổ gãy; Lau rửa nhanh, sạch chi gãy nếu bẩn", score: 2 },
+          { tt: "8", text: "Người phụ 1: đứng dưới, tay T nắm cổ chân, tay P nắm bàn chân vuông góc với chi, kéo thẳng trục chi bằng lực liên tục không đổi. Người phụ 2: đứng bên chi lành đỡ đùi, cẳng chân", score: 2 },
+          { tt: "9", text: "Người chính đứng cùng bên chi gãy: nâng nhẹ hông bên chi gãy, đặt nẹp dài xuống dưới hông-đùi-cẳng chân; Đưa nẹp dài thứ hai áp mặt ngoài chi thẳng trục dọc chi; Đưa áp nẹp ngắn dọc mặt trong (từ gót đến cách nếp bẹn 2cm)", score: 2 },
+          { tt: "10", text: "Lót bông, gạc vào vị trí tì đè", score: 1 },
+          { tt: "11", text: "Người phụ 1 và 2: hai tay ôm nắm 3 nẹp và chân thành một khối vững chắc", score: 1 },
+          { tt: "12", text: "Người chính: cố định 3 nẹp theo thứ tự: Băng bàn chân vuông góc với cẳng chân (băng số 8), Trên ổ gãy, Dưới ổ gãy, Dưới khớp gối, Cố định ngang mào chậu. Chú ý: nút buộc trên nẹp ngoài (không tì đè trên mặt da và không buộc trên bụng NB)", score: 2 },
+          { tt: "13", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc, cảm giác…), đánh giá lại toàn trạng (M, HA, mạch máu…, hỏi cảm giác NB xem có chặt không, nẹp và chi tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "14", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 1 },
+          { tt: "15", text: "Tháo găng, rửa tay", score: 1 },
+          { tt: "16", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT26", num: "26", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "26. BẢNG KIỂM QUY TRÌNH CỐ ĐỊNH GÃY HỞ XƯƠNG ĐÙI BẰNG NẸP GỖ",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định NB (M, HA, TK và mạch máu…) và xác định vị trí xương gãy", score: 1 },
+          { tt: "2", text: "Để NB nằm ngửa trên cáng- nền cứng, giải thích để NB hiểu và hợp tác thực hiện quy trình", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng & dụng cụ:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 0.5 },
+          { tt: "4", text: "3 nẹp gỗ (nẹp ngoài từ hõm nách đến gót chân, nẹp sau từ thắt lưng đến gót chân, nẹp trong từ bẹn đến quá gót chân); Bông, gạc, băng cuộn, tấm trải nilon, găng sạch; Hộp dụng cụ cắt băng; Hộp chống sốc, Povidine, muối rửa, thuốc theo y lệnh", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng", score: 0.5 },
+          { tt: "6", text: "Giảm đau theo y lệnh nếu có", score: 0.5 },
+          { tt: "7", text: "Người phụ: giữ cố định chi gãy. Người chính: bộc lộ vị trí gãy, tháo bỏ đồ trang sức, nhận định tổn thương", score: 2 },
+          { tt: "8", text: "Người phụ: giữ, đỡ cố định chi gãy. Người chính: xử lý vết thương (Lót tấm nilon dưới chi gãy, Lau rửa, sát trùng vết thương, Đắp gạc, băng cố định vết thương)", score: 2 },
+          { tt: "9", text: "Lau rửa nhanh sạch chi gãy nếu bẩn", score: 1 },
+          { tt: "10", text: "Người phụ 1: đứng dưới, tay T nắm cổ chân, tay P nắm bàn chân vuông góc với chi, kéo thẳng trục chi bằng lực liên tục không đổi (chú ý: nếu xương chồi ra ngoài vết thương thì không kéo đầu xương gãy vào trong mà giữ nguyên tư thế gãy). Người phụ 2: đứng bên chi lành đỡ đùi, cẳng chân", score: 2 },
+          { tt: "11", text: "Người chính đứng cùng bên chi gãy: nâng nhẹ hông bên chi gãy, đặt nẹp dài xuống dưới hông-đùi-cẳng chân; Đưa nẹp dài thứ hai áp mặt ngoài chi thẳng trục dọc chi; Đưa áp nẹp ngắn dọc mặt trong (từ gót đến cách nếp bẹn 2cm)", score: 2 },
+          { tt: "12", text: "Lót bông, gạc vào vị trí tì đè", score: 0.5 },
+          { tt: "13", text: "Người phụ 1 và 2: hai tay ôm nắm 3 nẹp và chân thành một khối vững chắc", score: 1 },
+          { tt: "14", text: "Người chính: cố định 3 nẹp theo thứ tự: Băng bàn chân vuông góc với cẳng chân (băng số 8), Trên ổ gãy, Dưới ổ gãy, Dưới khớp gối, Cố định ngang mào chậu. Chú ý: nút buộc trên nẹp ngoài (không tì đè trên mặt da và không buộc trên bụng NB)", score: 2 },
+          { tt: "15", text: "Kiểm tra đầu chi (nhiệt độ, màu sắc, cảm giác…), đánh giá lại toàn trạng (M, HA, TK và mạch máu…, hỏi cảm giác NB xem có chặt không, nẹp và chi tạo thành khối thống nhất?)", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "16", text: "Thu dọn dụng cụ, phân loại rác đúng quy định", score: 0.5 },
+          { tt: "17", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "18", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT27", num: "27", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "27. BẢNG KIỂM QUY TRÌNH ĐEO NẸP CỔ COLLAR 2 MẢNH RỜI",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định NB: hô hấp, tuần hoàn, hôn mê, liệt, ước lượng chiều cao cổ (từ góc hàm đến bờ trên hõm thượng đòn)", score: 2 },
+          { tt: "2", text: "Người phụ: giữ cố định cổ", score: 1 },
+          { tt: "3", text: "Để NB nằm ngửa trên nền cứng, giải thích về thủ thuật sắp làm, động viên NB", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "4", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "5", text: "Chọn nẹp với số phù hợp (Chiều cao Collar = chiều cao cổ: 5cm=XS, 7cm=S, 9cm=M, 11cm=L, 13cm=XL); Gạc lau rửa, nước muối, Kéo cắt băng, găng sạch", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "6", text: "Mang găng (nếu cần)", score: 1 },
+          { tt: "7", text: "Lấy nẹp ra khỏi túi, mở rộng hoàn toàn", score: 1 },
+          { tt: "8", text: "Người phụ 1: đứng phía đầu NB, 2 ngón cái nâng cằm, 4 ngón tay ôm vòng qua gáy", score: 2 },
+          { tt: "9", text: "Người phụ 2: đứng bên NB, luồn 2 tay nâng vai NB", score: 2 },
+          { tt: "10", text: "Người chính: Đứng bên NB, phối hợp với 2 người phụ; Bộc lộ vùng cổ, lau rửa nhanh sạch cổ (nếu cần); Đặt nửa sau vào trước, nửa trước vào sau, phần dài xuống dưới; Dán khóa Velcro sao cho đủ chắc", score: 2 },
+          { tt: "11", text: "Kiểm tra lại độ vững chắc, điểm tì đè (chú ý tránh chèn ép mạch cảnh), hỏi cảm giác của NB", score: 2 },
+          { tt: "12", text: "Đánh giá lại toàn trạng NB: hô hấp, tuần hoàn, liệt, đau", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "13", text: "Thu dọn dụng cụ, rửa tay", score: 1 },
+          { tt: "14", text: "Ghi hồ sơ, vào máy thủ thuật và chi phí tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT28", num: "28", category: "NGOAI_XUONG", type: "SCALE_012", maxScore: 20,
+        title: "28. BẢNG KIỂM QUY TRÌNH MẶC ÁO NẸP VÙNG LƯNG",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Chào hỏi, nhận định toàn trạng nạn nhân: hô hấp, liệt, đau, tình trạng vùng lưng (xem có vết bầm tím, vết thương không), chướng bụng? Cầu bàng quang? Ước lượng vòng bụng (mức ngang rốn)", score: 2 },
+          { tt: "2", text: "Để NB nằm ngửa trên nền cứng, giải thích về thủ thuật sắp làm, động viên NB phối hợp thực hiện quy trình", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Rửa tay thường quy", score: 1 },
+          { section: "*Chuẩn bị dụng cụ:" },
+          { tt: "4", text: "Chọn cỡ áo phù hợp với vòng bụng (64-72cm: S; 72-80cm: M; 80-90cm: L; 90-100cm: XL; >100cm: XXL); Gạc lau rửa, nước muối, kéo cắt băng, găng sạch", score: 2 },
+          { section: "*Tiến hành:" },
+          { tt: "5", text: "Mang găng (nếu cần)", score: 1 },
+          { tt: "6", text: "2 người phụ: giữ cố định cột sống. Người chính: Cắt bỏ áo (nếu cần), lau rửa nhanh sạch vùng bụng (nếu cần)", score: 2 },
+          { tt: "7", text: "Lấy áo ra khỏi túi, mở rộng hoàn toàn các dây đai, kiểm tra dây đai ở tư thế mở", score: 1 },
+          { tt: "8", text: "Người phụ 1: 2 tay vòng qua luồn dưới vai NB; Người phụ 2: 2 tay vòng qua luồn dưới mông NB; 2 người phụ cùng đồng thời nghiêng NB về phía mình (chú ý giữ thẳng trục cột sống)", score: 2 },
+          { tt: "9", text: "Người chính: đứng bên NB, ngang mức lưng, đặt mặt phải của áo xuống nền cáng, luồn áo sang phía đối diện (mặt sau là mặt không có các khuy đai). Chú ý cắt – cởi áo NB nếu cần", score: 2 },
+          { tt: "10", text: "Đặt NB nằm ngửa, 2 người phụ hỗ trợ kéo áo cố định về phía mình", score: 2 },
+          { tt: "11", text: "Điều chỉnh lại cân đối vị trí áo, đeo lắp các dây đai theo thứ tự: giữa, trên, dưới, cố định từng nấc từ lỏng đến chặt (đủ chắc, không gây đau hay chèn ép), hỏi cảm giác của NB", score: 1 },
+          { tt: "12", text: "Đánh giá lại toàn trạng NB: hô hấp, liệt, đau", score: 1 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "13", text: "Thu dọn dụng cụ, rửa tay", score: 1 },
+          { tt: "14", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT29", num: "29", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 10,
+        title: "29. BẢNG KIỂM QUY TRÌNH CẤP CỨU NGỪNG TUẦN HOÀN CƠ BẢN TẠI BỆNH VIỆN",
+        steps: [
+          { tt: "1", text: "Xác định NB có bị ngừng tuần hoàn không: Mất tri giác (lay gọi không đáp ứng); Ngừng thở (quan sát di động ngực bụng, kề má nghe hơi thở); Ngừng tim (mất mạch cổ/mạch bẹn/mạch nách ở nhũ nhi); Nếu đang theo dõi ECG: ECG là đường thẳng", score: 2 },
+          { tt: "2", text: "Gọi người hỗ trợ", score: 0.5 },
+          { tt: "3", text: "Đặt nạn nhân nằm ngửa trên nền cứng", score: 0.5 },
+          { tt: "4", text: "Ép tim ngoài lồng ngực: Vị trí 1/3 dưới xương ức; Tư thế quỳ gối ngang mức NB, hai bàn tay chồng lên nhau, khuỷu tay thẳng, nhấn xương ức xuống khoảng 5cm; Tần số: 100 lần/phút", score: 2 },
+          { tt: "5", text: "Khai thông đường thở: Quan sát và nghe tiếng thở; Nếu tắc nghẽn: thủ thuật ngửa đầu, nâng hàm (hoặc đặt canyl miệng hầu/mũi hầu; tránh làm tổn thương cột sống cổ)", score: 2 },
+          { tt: "6", text: "Hô hấp nhân tạo: Bóp bóng mặt nạ với Oxy 100% (móc 2 cành ngang hàm dưới đẩy xuống và ra trước, bóp bóng khoảng 12-15 lần/phút sao cho ngực phồng; hoặc bóp bóng qua NKQ, không cố đặt NKQ làm chậm ép tim)", score: 2 },
+          { tt: "7", text: "Đánh giá lại: Định kỳ 2-5 phút một lần để xem NB có nhịp tim trở lại và nhịp thở trở về bình thường chưa. Nếu chưa có thì tiếp tục ép tim đến khi có nhịp tim trở lại", score: 1 }
+        ]
+      },
+      {
+        id: "QT30", num: "30", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 10,
+        title: "30. BẢNG KIỂM QUY TRÌNH CẤP CỨU NGỪNG TUẦN HOÀN NÂNG CAO TẠI BỆNH VIỆN",
+        steps: [
+          { tt: "1", text: "Đặt nội khí quản: Nhanh chóng đặt NKQ sau đó thông khí nhân tạo; Đặt NKQ không quá lâu (<30s); Nếu tắc nghẽn không giải quyết bằng Heimlich thì thông khí qua Catheter xuyên khí quản hay Cricothyrotomy; Do người có kinh nghiệm thực hiện; Ống NKQ còn dùng để cho thuốc nếu không có đường TM (Adrenalin, lidocain, Atropin pha loãng 10ml)", score: 4 },
+          { tt: "2", text: "Sốc điện: Bôi chất kém dẫn điện trên mặt điện cực; Đặt điện cực 1 dưới xương đòn bờ phải xương ức, điện cực 2 mức ngang vú đường nách giữa; Ấn mạnh điện cực, tuyệt đối không chạm vào giường/NB khi sốc; Cường độ: lần 1: 200J, lần 2: 300J, các lần sau: 360J; Sau mỗi lần sốc điện cần ép tim ngoài lồng ngực ngay", score: 3 },
+          { tt: "3", text: "Đặt đường truyền tĩnh mạch (không được gián đoạn ép tim ngoài lồng ngực): Ưu tiên cảnh trong, dưới đòn, cảnh ngoài, TM bẹn; Các thuốc cấp cứu: Adrenalin liều 1mg nhắc lại trong 3-5 phút; ngoài ra Nabica, Bicarbonate, canxi…", score: 3 }
+        ]
+      },
+      {
+        id: "QT31", num: "31", category: "HO_HAP_CAP_CUU", type: "SCALE_012", maxScore: 20,
+        title: "31. BẢNG KIỂM QUY TRÌNH CHUẨN BỊ VÀ PHỤ GIÚP BÁC SĨ ĐẶT NỘI KHÍ QUẢN",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Khẩn trương xem chỉ định, xác định NB, giải thích, động viên gia đình hoặc NB (nếu NB tỉnh)", score: 1 },
+          { tt: "2", text: "Nhận định toàn trạng NB, khai thông đường hô hấp, tháo răng giả nếu có, thở Oxy hỗ trợ 100%, bóp bóng trong 2 phút nếu cần", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "3", text: "Đội mũ, đeo khẩu trang, kính bảo hộ nếu cần, rửa tay thường quy", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ (4.1 Hộp dụng cụ đặt NKQ cấp cứu & 4.2 Dụng cụ khác):" },
+          { tt: "4.1a", text: "Đèn soi đặt nội khí quản có lưỡi gà với cỡ số phù hợp", score: 1 },
+          { tt: "4.1b", text: "Ống đặt nội khí quản cỡ số phù hợp với NB", score: 1 },
+          { tt: "4.1c", text: "Nòng nội khí quản (mandrin), kềm mở miệng (pince Magil), Canyl Mayo", score: 1 },
+          { tt: "4.1d", text: "Thuốc Xylogel, Lidocain Spray 10%, Ventolin dạng xịt", score: 1 },
+          { tt: "4.1e", text: "Băng dính, dây cố định NKQ, gạc 10x10", score: 1 },
+          { tt: "4.1f", text: "Bơm tiêm 10ml, 02 sonde hút cỡ số phù hợp, 02 chai nước muối", score: 0.5 },
+          { tt: "4.2", text: "Các dụng cụ khác: Bóng Ambu-mask-Oxy, máy hút đờm, ống nghe, tấm trải nilon, gối kê vai, thuốc giãn cơ- an thần (nếu cần), máy monitor…", score: 1 },
+          { tt: "5", text: "Kiểm tra lại xem đã đủ dụng cụ chưa", score: 0.5 },
+          { section: "*Tiến hành phụ giúp:" },
+          { tt: "6", text: "Rửa tay/ sát khuẩn tay nhanh", score: 0.5 },
+          { tt: "7", text: "Sắp xếp dụng cụ trên khay chữ nhật: Xé bao đựng ống NKQ, làm trơn đầu ống bằng gel KY, luồn nòng trong, bơm kiểm tra cuff (không chạm tay vào thân ống); Lắp đèn đặt NKQ với lưỡi gà, kiểm tra đèn sáng tốt", score: 1 },
+          { tt: "8", text: "Đưa dụng cụ đến bên thuận của bác sĩ", score: 0.5 },
+          { tt: "9", text: "Mang găng, đặt tư thế NB thuận lợi (kê gối dưới vai nếu cần). Lót tấm trải nilon dưới đầu NB", score: 0.5 },
+          { tt: "10", text: "Dùng thuốc theo y lệnh (an thần, giãn cơ, giảm đau…)", score: 0.5 },
+          { tt: "11", text: "Hút và làm sạch đường thở", score: 1 },
+          { tt: "12", text: "Phụ bác sĩ tiến hành đặt ống: đưa thuốc (Lidocain 10% spray), đưa ống, ấn phía trên sụn nhẫn…", score: 1 },
+          { tt: "13", text: "Sau khi đặt được: gắn ống NKQ với Ambu, kiểm tra (nhìn lồng ngực, nghe phổi 2 bên thông khí tốt…)", score: 1 },
+          { tt: "14", text: "Bơm cuff, cố định ống NKQ ở cung răng phù hợp theo số (NL: 22). Chú ý không cố định vào cuff. Ghi ngày trên băng dính dán ngang miệng", score: 1 },
+          { tt: "15", text: "Lắp máy thở thông khí nếu cần thiết/ thở Oxy (chú ý test máy thở trước khi lắp)", score: 0.5 },
+          { tt: "16", text: "Đánh giá lại toàn trạng NB: hô hấp, tuần hoàn…", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "17", text: "Thu dọn dụng cụ: tháo rời pin đèn NKQ, khử khuẩn dụng cụ theo đúng quy định", score: 1 },
+          { tt: "18", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "19", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT32", num: "32", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "32. BẢNG KIỂM QUY TRÌNH CHUẨN BỊ VÀ PHỤ GIÚP BÁC SĨ ĐẶT DẪN LƯU MÀNG PHỔI",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Chào hỏi, nhận định NB: hô hấp, tuần hoàn…, xử trí cấp cứu nếu cần", score: 0.5 },
+          { tt: "3", text: "Phối hợp cùng bác sĩ giải thích NB và gia đình, ký cam đoan phẫu thuật", score: 1 },
+          { tt: "4", text: "Vệ sinh NB: thay quần áo, lau rửa vùng đặt dẫn lưu…", score: 1 },
+          { tt: "5", text: "Thực hiện y lệnh giảm đau, an thần (nếu có)", score: 0.5 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "6", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy, mặc áo phòng mổ", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ trên xe thủ thuật:" },
+          { tt: "7.1", text: "Ống dẫn lưu ngực Silicon và hệ thống ống nối: dây nối hệ thống dẫn lưu silicon, ống nối khấc, ống chữ Y…", score: 0.5 },
+          { tt: "7.2", text: "Máy hút DLMP có đồng hồ chỉnh áp hoặc hệ thống hút trung tâm", score: 0.5 },
+          { tt: "7.3", text: "Hộp dụng cụ đựng chai dẫn lưu vô khuẩn", score: 0.5 },
+          { tt: "7.4", text: "Hộp dụng cụ đựng toan phẫu thuật (toan lỗ và không lỗ)", score: 0.5 },
+          { tt: "7.5", text: "Hộp dụng cụ DLMP (1 kéo cắt chỉ, 1 kẹp kim, 1 diske có mấu, 1 cán dao, 02 pince cong to không mấu, 01 pince thẳng to, 01 pince thẳng nhỏ), lưỡi dao mổ", score: 0.5 },
+          { tt: "7.6", text: "Kim tam giác, chỉ (Perlon hoặc Vicryl 1/0), gạc 10x10, gạc cầu, bơm tiêm 10ml, kim lấy thuốc 18G, găng vô trùng, găng sạch, băng dính, 02 opstickin, tấm trải nilon", score: 0.5 },
+          { tt: "7.7", text: "Povidine, oxy già, thuốc tê, nước cất pha tiêm, nước cất DLMP", score: 0.5 },
+          { tt: "7.8-7.9", text: "Dụng cụ cấp cứu: hộp chống sốc, bộ đặt NKQ, bóng Ambu-mask, máy monitor, máy thở (nếu cần)", score: 0.5 },
+          { tt: "8", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành phụ giúp:" },
+          { tt: "9", text: "Rửa tay ngoại khoa", score: 0.5 },
+          { tt: "10", text: "Sắp xếp bàn dụng cụ TPT đảm bảo vô khuẩn (trải nilon, toan vô khuẩn, sắp xếp bộ dụng cụ DLMP, ống dẫn lưu, chai dẫn lưu kín, kim chỉ, cốc Povidine/Oxy già)", score: 1 },
+          { tt: "11", text: "Đặt NB tư thế phù hợp, bên dẫn lưu tay ôm cao trên đầu (nếu có thể), chỉnh đèn mổ", score: 0.5 },
+          { tt: "12", text: "Rửa tay/sát khuẩn tay nhanh theo phương pháp ngoại khoa", score: 0.5 },
+          { tt: "13", text: "Phụ bác sĩ mặc áo, đi găng, đeo khẩu trang", score: 1 },
+          { tt: "14", text: "Phụ BS lấy thuốc tê, gây tê", score: 1 },
+          { tt: "15", text: "Phụ bác sĩ lấy nước cất vào chai dẫn lưu: đổ nước ngập ống 2cm (ống nối với dây dẫn lưu phía người bệnh)", score: 1 },
+          { tt: "16", text: "Đón chai dẫn lưu từ bác sĩ (chú ý không chạm vào tay bác sĩ). Đầu ống nối với dây dẫn lưu từ bệnh nhân được phủ bởi gạc vô khuẩn", score: 1 },
+          { tt: "17", text: "Đánh dấu mức nước trên chai dẫn lưu (chú ý mép trên của băng dính ngang với mức nước)", score: 0.5 },
+          { tt: "18", text: "Nối và cố định chai dẫn lưu với hệ thống kín, đặt áp lực hút 20 mmHg, bật máy kiểm tra", score: 0.5 },
+          { tt: "19", text: "Theo dõi NB trong khi bác sĩ tiến hành thủ thuật: sắc mặt, mạch, HA, nhịp thở, SpO2, đau…", score: 1 },
+          { tt: "20", text: "Phụ BS nối ống dẫn lưu từ NB vào chai. Bật máy, kiểm tra lại hệ thống dẫn lưu kín", score: 1 },
+          { tt: "21", text: "Phụ bác sĩ băng vô trùng vị trí dẫn lưu", score: 1 },
+          { tt: "22", text: "Đánh giá tính chất và ghi lại lượng máu, dịch thời điểm dẫn lưu", score: 0.5 },
+          { tt: "23", text: "Vệ sinh NB, đặt NB về tư thế thoải mái", score: 1 },
+          { tt: "24", text: "Đánh giá lại tình trạng NB: hô hấp, tuần hoàn, đau, SpO2…", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "25", text: "Thu dọn dụng cụ, phân loại rác theo quy định", score: 0.5 },
+          { tt: "26", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "27", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT33", num: "33", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "33. BẢNG KIỂM QUY TRÌNH CHUẨN BỊ VÀ PHỤ GIÚP KHÂU VẾT THƯƠNG PHẦN MỀM",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Chào hỏi, nhận định toàn trạng: tuần hoàn, hô hấp, vết thương (vị trí, số lượng, tính chất vết thương…)", score: 0.5 },
+          { tt: "3", text: "Phối hợp cùng bác sĩ giải thích, hướng dẫn NB và gia đình ký cam đoan phẫu thuật", score: 1 },
+          { tt: "4", text: "Vệ sinh NB: thay quần áo…", score: 0.5 },
+          { tt: "5", text: "Thực hiện y lệnh giảm đau (nếu có)", score: 0.5 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "6", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy, mặc áo phòng mổ", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ trên xe thủ thuật:" },
+          { tt: "7.1", text: "Hộp dụng cụ đựng toan phẫu thuật (toan không lỗ và toan lỗ)", score: 1 },
+          { tt: "7.2a", text: "Hộp dụng cụ TPT (01 kéo cắt chỉ, 01 kẹp kim, 01 diske, 02 pince), cán dao, lưỡi dao mổ, parabeuf, nạo…", score: 1 },
+          { tt: "7.2b", text: "Kim, chỉ, gạc 10x10, gạc cầu, bơm kim tiêm phù hợp với vết thương, găng vô trùng, găng sạch", score: 1 },
+          { tt: "7.4", text: "Thuốc tê, nước cất pha tiêm, povidine, oxy già, cồn…", score: 1 },
+          { tt: "7.5", text: "Các dụng cụ khác: băng dính, kéo cắt băng, băng cuộn, hộp chống sốc…", score: 1 },
+          { tt: "8", text: "Kiểm tra lại dụng cụ xem đã đủ chưa", score: 0.5 },
+          { section: "*Tiến hành phụ giúp:" },
+          { tt: "9", text: "Rửa tay ngoại khoa", score: 1 },
+          { tt: "10", text: "Sắp xếp bàn dụng cụ TPT đảm bảo vô khuẩn: trải tấm nilon, trải toan vô khuẩn đúng kỹ thuật, để toan lỗ, xé gạc, bơm tiêm, kim lấy thuốc, sắp xếp dụng cụ TPT, đổ Povidine, Oxy già, nước muối sinh lý vào cốc…", score: 2 },
+          { tt: "11", text: "Đặt NB tư thế phù hợp, chỉnh đèn mổ", score: 0.5 },
+          { tt: "12", text: "Mang găng sạch, bộc lộ vết thương", score: 0.5 },
+          { tt: "13", text: "Tháo găng, rửa tay/sát khuẩn tay nhanh theo phương pháp ngoại khoa", score: 1 },
+          { tt: "14", text: "Phụ bác sĩ sát khuẩn tay, mặc áo, đi găng", score: 0.5 },
+          { tt: "15", text: "Phụ BS lấy thuốc tê: bẻ ống nước cất để BS lấy vào bơm tiêm", score: 0.5 },
+          { tt: "16", text: "Theo dõi NB trong suốt quá trình thủ thuật: sắc mặt, mạch, nhịp thở, đau…", score: 1 },
+          { tt: "17", text: "Phụ BS lấy chỉ khâu theo chỉ định", score: 0.5 },
+          { tt: "18", text: "Băng vô trùng vết thương, chú ý độ chặt lỏng, kiểm tra sự thấm máu…", score: 0.5 },
+          { tt: "19", text: "Đánh giá lại toàn trạng NB, vệ sinh NB", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "20", text: "Thu dọn dụng cụ, phân loại rác theo quy định", score: 0.5 },
+          { tt: "21", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "22", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 1 }
+        ]
+      },
+      {
+        id: "QT34", num: "34", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "34. BẢNG KIỂM QUY TRÌNH CHUẨN BỊ VÀ PHỤ GIÚP ĐẶT CATHETER TĨNH MẠCH TRUNG TÂM",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ - chỉ định, xác định NB", score: 0.5 },
+          { tt: "2", text: "Chào hỏi, thông báo cho NB - gia đình biết về việc sắp làm", score: 0.5 },
+          { tt: "3", text: "Nhận định tình trạng NB: tiền sử dị ứng, các bệnh rối loạn đông máu, tình trạng da cơ vùng chọc, mạch, DHST…", score: 0.5 },
+          { tt: "4", text: "Phối hợp cùng bác sĩ giải thích và hướng dẫn NB và gia đình ký cam đoan phẫu thuật", score: 0.5 },
+          { tt: "5", text: "Đặt NB tư thế thích hợp, kê gối dưới vai, vệ sinh da vùng chọc bằng nước muối, lau lại bằng cồn…", score: 0.5 },
+          { tt: "6", text: "Lắp Monitoring theo dõi", score: 0.5 },
+          { tt: "7", text: "Thực hiện y lệnh thuốc giảm đau, an thần (nếu có)", score: 0.5 },
+          { section: "*Chuẩn bị điều dưỡng:" },
+          { tt: "8", text: "Đội mũ, đeo khẩu trang, rửa tay thường quy, mặc áo phòng mổ", score: 0.5 },
+          { section: "*Chuẩn bị dụng cụ trên xe thủ thuật:" },
+          { tt: "9.1", text: "Catheter 1-3 nòng tùy chỉ định, opstickin, 2 bơm tiêm 10ml, 2 kim lấy thuốc, dây truyền, chạc ba dây", score: 0.5 },
+          { tt: "9.2", text: "Hộp dụng cụ đựng toan phẫu thuật (toan không lỗ và toan lỗ)", score: 0.5 },
+          { tt: "9.3", text: "Hộp dụng cụ (01 kéo cắt chỉ, 01 kẹp kim, 01 diske, 02 pince)", score: 0.5 },
+          { tt: "9.4", text: "Kim, chỉ, gạc 10x10, gạc cầu, găng vô trùng, găng sạch", score: 0.5 },
+          { tt: "9.5", text: "Dịch truyền NaCl 0,9%, nước muối sinh lý, nước cất pha tiêm, thuốc tê, povidine, cồn", score: 0.5 },
+          { tt: "9.6", text: "Các dụng cụ khác: băng dính, kéo cắt băng, băng cuộn, hộp chống sốc, bóng Ambu-mask…", score: 0.5 },
+          { tt: "9.7", text: "Túi- hộp đựng chất thải theo quy định", score: 0.5 },
+          { tt: "10", text: "Kiểm tra lại xem đã đủ dụng cụ chưa", score: 0.5 },
+          { section: "*Tiến hành:" },
+          { tt: "11", text: "Rửa tay ngoại khoa", score: 0.5 },
+          { tt: "12", text: "Sắp xếp bàn dụng cụ TPT: trải tấm nilon, trải toan vô khuẩn, để toan lỗ, xé gạc, bơm kim tiêm, sắp xếp dụng cụ, đổ Povidine ra cốc…", score: 1 },
+          { tt: "13", text: "Kiểm tra lại dịch truyền, bật và sát khuẩn nút chai bằng cồn 70º, để khô", score: 0.5 },
+          { tt: "14", text: "Xé túi đựng dây truyền, khóa dây truyền, cắm dây truyền vào chai dịch, gắn vào chạc ba (nếu cần)", score: 1 },
+          { tt: "15", text: "Treo chai dịch lên cọc truyền, bóp hút dịch vào 2/3 bầu lọc, đuổi khí, khóa dây truyền lại", score: 0.5 },
+          { tt: "16", text: "Rửa tay/sát khuẩn tay nhanh theo phương pháp ngoại khoa", score: 0.5 },
+          { tt: "17", text: "Phụ bác sĩ sát khuẩn tay, mặc áo, đi găng, khẩu trang", score: 0.5 },
+          { tt: "18", text: "Phụ BS lấy thuốc tê, gây tê", score: 0.5 },
+          { tt: "19", text: "Phụ BS chọc tĩnh mạch: xé túi đựng kim trocar, lấy nước muối vào bơm tiêm", score: 0.5 },
+          { tt: "20", text: "Phụ BS đặt Catheter: xé Catheter đảm bảo vô khuẩn và an toàn", score: 1 },
+          { tt: "21", text: "Phụ BS nối hệ thống dịch truyền và Catheter, mở khóa kiểm tra xem hệ thống đã vào tĩnh mạch chưa", score: 0.5 },
+          { tt: "22", text: "Điều chỉnh dịch truyền theo y lệnh, quan sát NB - vị trí chọc", score: 0.5 },
+          { tt: "23", text: "Phụ BS cố định Catheter: phụ lấy chỉ, lấy kim", score: 0.5 },
+          { tt: "24", text: "Phụ BS sát khuẩn và băng vùng chọc bằng Opstickin", score: 0.5 },
+          { tt: "25", text: "Phụ BS đo áp lực tĩnh mạch trung tâm", score: 0.5 },
+          { tt: "26", text: "Giúp NB tư thế thoải mái, dặn dò", score: 0.5 },
+          { tt: "27", text: "Theo dõi NB: ý thức, M, HA, thở, SpO2… trong suốt quá trình", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "28", text: "Thu dọn dụng cụ, phân loại rác theo quy định", score: 0.5 },
+          { tt: "29", text: "Tháo găng, rửa tay", score: 0.5 },
+          { tt: "30", text: "Ghi hồ sơ, vào máy thủ thuật và tiêu hao", score: 0.5 }
+        ]
+      },
+      {
+        id: "QT35", num: "35", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "35. BẢNG KIỂM QUY TRÌNH CHUẨN BỊ VÀ ĐƯA NGƯỜI BỆNH ĐI MỔ",
+        steps: [
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Rửa tay, chuẩn bị dụng cụ - phương tiện - thuốc", score: 1 },
+          { tt: "3", text: "Chào hỏi, giới thiệu tên, thông báo công việc sắp làm với NB - gia đình NB", score: 0.5 },
+          { section: "4. Chuẩn bị tinh thần NB:" },
+          { tt: "4.1", text: "Tìm hiểu tâm lý NB, gia đình, hoàn cảnh kinh tế, những lo lắng, nguyện vọng của NB", score: 0.5 },
+          { tt: "4.2", text: "Khai thác tiền sử - bệnh sử NB, những vấn đề nguy cơ cho phẫu thuật", score: 0.5 },
+          { tt: "4.3", text: "Giải thích cho NB và gia đình (trong phạm vi chuyên môn) nắm rõ hơn về thông tin phẫu thuật & Cho NB hoặc gia đình ký cam đoan mổ (chú ý NB <18T, không biết chữ…)", score: 1 },
+          { tt: "4.4", text: "Hướng dẫn những vấn đề cần thiết sau mổ", score: 0.5 },
+          { section: "5. Chuẩn bị thể chất:" },
+          { tt: "5.1", text: "Đo dấu hiệu sinh tồn", score: 1 },
+          { tt: "5.2", text: "Dặn dò NB nhịn ăn uống & Hoàn thành các xét nghiệm cần thiết (XQ, SA, điện tim…)", score: 1 },
+          { tt: "5.3", text: "Thực hiện y lệnh thuốc trước mổ (nếu có)", score: 1 },
+          { section: "6. Chuẩn bị vệ sinh và tư trang NB:" },
+          { tt: "6.1", text: "Vệ sinh và vô trùng vùng phẫu thuật", score: 1 },
+          { tt: "6.2", text: "Thay váy mổ", score: 1 },
+          { tt: "6.3", text: "Bàn giao đồ trang sức, vật giá trị cho người thân", score: 1 },
+          { tt: "6.4", text: "Đeo biển thông tin cá nhân NB (kiểm tra kỹ lưỡng, xác minh rõ thông tin NB)", score: 1 },
+          { section: "7. Chuẩn bị hồ sơ - hành chính:" },
+          { tt: "7.1", text: "Ghi hồ sơ: DHST, những việc đã làm, những vấn đề đặc biệt…", score: 1 },
+          { tt: "7.2", text: "Kiểm tra lần cuối toàn bộ HSBA theo quy định (các XN, SA, phim XQ, chỉ định, chữ ký, giấy cam đoan mổ…)", score: 1 },
+          { section: "8. Chuẩn bị và đưa đi mổ:" },
+          { tt: "8.1", text: "Xả bỏ toàn bộ dịch bẩn nếu có (dịch dạ dày, nước tiểu…)", score: 1 },
+          { tt: "8.2", text: "Thông báo cho nhân viên nhà mổ", score: 1 },
+          { tt: "8.3", text: "Chuyển NB vào nhà mổ bằng cáng hoặc xe đẩy (đảm bảo đủ ấm, an toàn)", score: 1 },
+          { tt: "8.4", text: "Bàn giao đầy đủ: HSBA, phim, NB, váy, thuốc (nếu có)… (có sổ bàn giao)", score: 1 }
+        ]
+      },
+      {
+        id: "QT36", num: "36", category: "THAY_BANG_THU_THUAT", type: "SCALE_012", maxScore: 20,
+        title: "36. BẢNG KIỂM QUY TRÌNH GHI ĐIỆN TIM BẰNG MÁY ĐIỆN TIM 6 CẦN NIHON-KODEN",
+        steps: [
+          { section: "*Chuẩn bị người bệnh:" },
+          { tt: "1", text: "Kiểm tra hồ sơ, chỉ định, xác định NB", score: 1 },
+          { tt: "2", text: "Chào hỏi, giới thiệu tên, thông báo cho NB biết về thủ thuật sắp làm", score: 1 },
+          { tt: "3", text: "Để NB nằm ngửa, tránh tiếp xúc với đồ kim loại, tháo bỏ đồ trang sức, điện thoại, giúp NB đại tiểu tiện nếu cần", score: 1 },
+          { section: "*Chuẩn bị điều dưỡng & máy móc - dụng cụ:" },
+          { tt: "4", text: "Rửa tay thường quy", score: 0.5 },
+          { tt: "5", text: "Máy ghi điện tim có đủ giấy ghi, Các điện cực, Dây nối đất, Gạc, cồn 70º, Gel điện tim", score: 1 },
+          { section: "*Tiến hành:" },
+          { tt: "6", text: "Sát khuẩn vị trí sẽ đặt các điện cực bằng gạc cồn", score: 1 },
+          { tt: "7", text: "Bôi một lớp gel mỏng lên các vị trí vừa sát khuẩn", score: 1 },
+          { tt: "8", text: "Gắn các điện cực vào NB: Trước ngực (V1 Đỏ KLS4 bờ P xương ức; V2 Vàng KLS4 bờ T xương ức; V3 Xanh giữa V2-V4; V4 Nâu KLS5 đường giữa đòn T; V5 Đen KLS5 đường nách trước T; V6 Tím KLS5 đường nách giữa T) và Tay/Chân (Đỏ R cổ tay P; Vàng L cổ tay T; Xanh FL cổ chân T; Đen NL cổ chân P)", score: 1 },
+          { tt: "9", text: "Kiểm tra lại các dây dẫn và các điện cực", score: 0.5 },
+          { tt: "10", text: "Nhắc nhở NB nằm yên không vận động", score: 0.5 },
+          { tt: "11", text: "Bật công tắc máy (nút ở góc trái máy, gần chữ Cardiofax)", score: 0.5 },
+          { section: "12. Bấm các nút trên máy (1,2,3...):" },
+          { tt: "12.1", text: "1, 2, 3: các phím chức năng F1, F2, F3 có vai trò như con trỏ máy tính", score: 0.5 },
+          { tt: "12.2", text: "4: phím chọn chế độ ghi (main menu): thường chọn chế độ Resting ECG", score: 0.5 },
+          { tt: "12.3", text: "5: Chỉnh độ rộng của sóng, thường chọn 10mm/mV và 25mm/s", score: 0.5 },
+          { tt: "12.4", text: "6: Chỉnh độ tuổi: có các độ tuổi: 6-14T; 14-34T; >35T", score: 0.5 },
+          { tt: "12.5", text: "7: Chỉnh giới tính: nam giới (M); nữ giới (F)", score: 0.5 },
+          { tt: "12.6", text: "8: Để cho giấy ra lúc mới lắp cuộn giấy vào máy", score: 0.5 },
+          { tt: "12.7", text: "9: Chống nhiễu", score: 0.5 },
+          { tt: "12.8", text: "CLR: chọn chế độ in (In tất cả đạo trình: bật nút CLR; In một đạo trình: tắt nút CLR)", score: 0.5 },
+          { tt: "12.9", text: "ENT (Enter): bật/tắt lệnh in", score: 0.5 },
+          { tt: "13", text: "Kiểm tra lại điện cực, điểm nối điện cực, dây dẫn nếu thấy đồ thị nhiễu hoặc mờ", score: 1 },
+          { tt: "14", text: "Động viên NB trong khi tiến hành để NB thoải mái và yên tâm", score: 1 },
+          { tt: "15", text: "Ghi lại nhịp tim ở đạo trình DII và V1, nếu phát hiện thấy có hình ảnh rối loạn nhịp tim", score: 1 },
+          { tt: "16", text: "Lấy phiếu ghi điện tim từ máy in", score: 0.5 },
+          { tt: "17", text: "Thông báo cho NB biết đã làm xong, vệ sinh da cho NB", score: 0.5 },
+          { section: "*Thu dọn và ghi chép:" },
+          { tt: "18", text: "Vệ sinh máy, phân loại chất thải, sắp xếp các dụng cụ theo quy định", score: 0.5 },
+          { tt: "19", text: "Rửa tay", score: 0.5 },
+          { tt: "20", text: "Hoàn chỉnh các thông tin cần thiết trên kết quả điện tim và dán hồ sơ", score: 1 },
+          { tt: "21", text: "Ghi hồ sơ chăm sóc: ngày giờ điện tim, kết quả và diễn biến NB", score: 0.5 }
+        ]
+      },
+      // ==================== NHÓM 2: BẢNG KIỂM CÓ / KHÔNG (37, 38, 39) ====================
+      {
+        id: "QT37", num: "37", category: "DHST_ANTOAN", type: "YES_NO", maxScore: 15,
+        title: "37. BẢNG KIỂM QUY TRÌNH KỸ THUẬT ĐO DẤU HIỆU SINH TỒN (Mạch, Nhiệt độ, Huyết áp, Nhịp thở, CC-CN)",
+        steps: [
+          { tt: "1", text: "Điều dưỡng rửa tay, đội mũ, đeo khẩu trang (tùy theo đánh giá của điều dưỡng)", score: 1 },
+          { tt: "2", text: "Chuẩn bị dụng cụ: xe đẩy, nhiệt kế, ống nghe + huyết áp, đồng hồ đếm mạch, hộp bông cồn, panh/trụ cắm panh vô khuẩn, gối kê tay, 3 thùng rác thải theo quy định", score: 1 },
+          { tt: "3", text: "Chuẩn bị người bệnh: thông báo, động viên, giải thích cho người bệnh, để người bệnh nằm nghỉ trước 15 phút", score: 1 },
+          { tt: "4", text: "Kiểm tra, đối chiếu đúng người bệnh", score: 1 },
+          { tt: "5", text: "Đo nhiệt độ: Nhiệt kế bấm trán: kiểm tra thông số, đưa về cài đặt ban đầu, hướng nhiệt kế về trán người bệnh và bấm (tránh tầm mắt người bệnh)", score: 1 },
+          { section: "Đo mạch & Nhịp thở:" },
+          { tt: "6", text: "Kê gối dưới cổ tay người bệnh", score: 1 },
+          { tt: "7", text: "Đặt nhẹ 3 đầu ngón tay (trỏ, giữa, áp út) lên động mạch cổ tay người bệnh, đếm mạch trong 1 phút, ghi lại kết quả", score: 1 },
+          { tt: "8", text: "Đo nhịp thở: đặt tay như đếm mạch, quan sát lồng ngực di động, đếm nhịp thở trong 1 phút, ghi lại kết quả", score: 1 },
+          { section: "Đo huyết áp:" },
+          { tt: "9", text: "Vén tay áo người bệnh tới nách, đặt máy huyết áp ngang ngực người bệnh", score: 1 },
+          { tt: "10", text: "Cuốn băng vải cách nếp gấp khuỷu tay từ 3 – 5 cm", score: 1 },
+          { tt: "11", text: "Tìm động mạch, đặt ống nghe, bơm hơi, khi mạch hết đập bơm thêm 20 mmHg, xả hơi từ từ và xác định huyết áp tối đa, tối thiểu", score: 1 },
+          { tt: "12", text: "Xả hết hơi, tháo băng vải cho vào hộp và ghi kết quả huyết áp", score: 1 },
+          { tt: "13", text: "Cảm ơn NB, thu dọn dụng cụ gọn gàng, khoa học", score: 1 },
+          { section: "Đo chiều cao – cân nặng (khoa KB):" },
+          { tt: "14", text: "Điền thông số vào phiếu đăng ký", score: 1 },
+          { tt: "15", text: "Chào khách và hướng dẫn khách thực hiện tiếp QT", score: 1 }
+        ]
+      },
+      {
+        id: "QT38", num: "38", category: "DHST_ANTOAN", type: "YES_NO", maxScore: 17,
+        title: "38. BẢNG KIỂM QUY TRÌNH KỸ THUẬT ĐO DẤU HIỆU SINH TỒN BẰNG MÁY MONITOR MINDRAY",
+        specialNote: "<strong>Lưu ý chỉ dẫn:</strong><br>• Nếu chỉ số HA &lt;90/60 mmHg hoặc &gt;140/90 mmHg: cho NB nghỉ ngơi 5-10 phút đo lại lần 2; nếu vẫn không thay đổi, khoanh tròn chỉ số HA và thông báo NB theo dõi và BS lưu ý can thiệp.<br>• Nếu HA tâm thu ≥ 180mmHg và HA tâm trương ≥110 mmHg sau đo lần 2 ⇒ yêu cầu người hỗ trợ NB di chuyển bằng xe lăn hoặc cáng đi làm các chỉ định.",
+        steps: [
+          { tt: "1", text: "Điều dưỡng – NVYT rửa tay, đội mũ, đeo khẩu trang, đầu tóc gọn gàng tác phong diện mạo", score: 1 },
+          { tt: "2", text: "Chuẩn bị dụng cụ: máy monitor, nhiệt kế, máy đo chiều cao cân nặng, gối kê tay, thùng rác thải theo quy định", score: 1 },
+          { tt: "3", text: "Chuẩn bị khách/người bệnh: thông báo, động viên, giải thích cho khách/người bệnh, để nghỉ tại chỗ 5 phút trước khi đo", score: 1 },
+          { tt: "4", text: "Xác định đúng khách/người bệnh", score: 1 },
+          { tt: "5", text: "Đo nhiệt độ: Nhiệt kế bấm trán: kiểm tra thông số, đưa về cài đặt ban đầu, hướng nhiệt kế về trán khách và bấm (tránh tầm mắt)", score: 1 },
+          { section: "Đo mạch & Nhịp thở:" },
+          { tt: "6", text: "Xác định vị trí và đặt tay người bệnh ngay ngắn", score: 1 },
+          { tt: "7", text: "Kẹp đầu đo vào ngón tay trỏ (không cùng bên với tay đo HA)", score: 1 },
+          { tt: "8", text: "Đo nhịp thở: đặt tay như đếm mạch, quan sát lồng ngực di động, đếm nhịp thở trong 1 phút, ghi lại kết quả", score: 1 },
+          { section: "Đo huyết áp:" },
+          { tt: "9", text: "Vén tay áo người bệnh tới nách, lau vùng da cánh tay sạch", score: 1 },
+          { tt: "10", text: "Cuốn băng vải cách nếp gấp khuỷu tay từ 3 – 5 cm", score: 1 },
+          { tt: "11", text: "Bật máy chế độ đo M – HA và chờ máy hiển thị kết quả", score: 1 },
+          { tt: "12", text: "Xả hết hơi, tháo băng vải cho vào hộp và ghi kết quả mạch - huyết áp vào phiếu khám", score: 1 },
+          { section: "Đo chiều cao – cân nặng (khoa KB):" },
+          { tt: "13", text: "Bật máy cân – đo", score: 1 },
+          { tt: "14", text: "Hướng dẫn khách tháo giày dép đứng lên bàn cân theo hướng mặt quay ra ngoài, tư thế thẳng - tĩnh", score: 1 },
+          { tt: "15", text: "Đọc thông số CC – CN và điền thông số vào phiếu đăng ký", score: 1 },
+          { tt: "16", text: "Xử lý khi DHST bất thường", score: 1 },
+          { tt: "17", text: "Chào khách và hướng dẫn khách thực hiện tiếp QT", score: 1 }
+        ]
+      },
+      {
+        id: "QT39", num: "39", category: "DHST_ANTOAN", type: "YES_NO", maxScore: 20,
+        title: "39. BẢNG KIỂM ĐÁNH GIÁ MŨI TIÊM AN TOÀN",
+        steps: [
+          { tt: "1", text: "Sử dụng xe khi đi tiêm", score: 1 },
+          { section: "2. Trên xe tiêm có hộp thuốc cấp cứu phản vệ (đủ cơ số thuốc và dụng cụ theo quy định):" },
+          { tt: "2.1", text: "- Đủ dụng cụ", score: 1 },
+          { tt: "2.2", text: "- Đủ thuốc", score: 1 },
+          { tt: "2.3", text: "- Có phác đồ chống sốc của Bộ Y tế", score: 1 },
+          { section: "3. Bơm kim tiêm đảm bảo vô khuẩn:" },
+          { tt: "3.1", text: "- Trong bao/gói nguyên vẹn", score: 1 },
+          { tt: "3.2", text: "- Còn hạn sử dụng", score: 1 },
+          { tt: "4", text: "Rửa tay/sát khuẩn tay trước khi thực hiện mũi tiêm", score: 1 },
+          { section: "5. Đảm bảo vô khuẩn:" },
+          { tt: "5.1", text: "- Sát khuẩn nắp lọ/đầu ống thuốc/nước cất", score: 1 },
+          { tt: "5.2", text: "- Sát khuẩn vị trí tiêm", score: 1 },
+          { tt: "5.3", text: "- Đảm bảo thân kim tiêm vô khuẩn", score: 1 },
+          { section: "6. Mũi tiêm đảm bảo 6 đúng:" },
+          { tt: "6.1", text: "- Đúng người bệnh", score: 1 },
+          { tt: "6.2", text: "- Đúng thuốc", score: 1 },
+          { tt: "6.3", text: "- Đúng liều", score: 1 },
+          { tt: "6.4", text: "- Đúng đường dùng", score: 1 },
+          { tt: "6.5", text: "- Đúng thời gian", score: 1 },
+          { tt: "6.6", text: "- Đúng ghi chép hồ sơ", score: 1 },
+          { section: "7. Tiêm đúng kỹ thuật:" },
+          { tt: "7.1", text: "- Đúng vị trí tiêm", score: 1 },
+          { tt: "7.2", text: "- Đúng góc độ", score: 1 },
+          { tt: "7.3", text: "- Đúng độ sâu kim tiêm", score: 1 },
+          { tt: "8", text: "Không dùng hai tay đậy lại nắp kim tiêm", score: 1 },
+          { tt: "9", text: "Kim tiêm nhiễm khuẩn cô lập ngay vào hộp/lọ kháng thủng quy chuẩn", score: 1 },
+          { tt: "10", text: "Rửa tay/sát khuẩn tay sau khi kết thúc mũi tiêm", score: 1 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // TRẠNG THÁI ỨNG DỤNG (STATE)
+    // =========================================================================
+    let currentCategory = "ALL";
+    let currentProcId = "QT01";
+    let stepScores = {}; // { stepIndex: 0 | 1 | 2 } (với YES_NO: 1 = Có, 0 = Không)
+    let stepNotes = {};  // { stepIndex: "ghi chú" }
+    let editingRecordId = null;
+
+    const STORAGE_KEY_HISTORY = "thienduc_nursing_eval_history_v1";
+    const STORAGE_KEY_WEBHOOK = "thienduc_nursing_drive_webhook_v1";
+
+    // =========================================================================
+    // KHỞI TẠO KHI LOAD TRANG
+    // =========================================================================
+    window.onload = function () {
+      // Đặt ngày mặc định là hôm nay
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("exam-date").value = today;
+
+      // Kiểm tra trạng thái kết nối Google Drive
+      updateDriveStatusIndicator();
+      const savedUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || "";
+      document.getElementById("webhook-url-input").value = savedUrl;
+
+      // Render danh sách quy trình & khởi tạo bảng kiểm đầu tiên
+      filterProcedures();
+      selectProcedure("QT01");
+      updateHistoryBadge();
+    };
+
+    // =========================================================================
+    // CHUYỂN TAB GIAO DIỆN
+    // =========================================================================
+    function switchTab(tab) {
+      const viewGrading = document.getElementById("view-grading");
+      const viewHistory = document.getElementById("view-history");
+      const footer = document.getElementById("sticky-footer");
+      const btnGrading = document.getElementById("tab-btn-grading");
+      const btnHistory = document.getElementById("tab-btn-history");
+
+      if (tab === "grading") {
+        viewGrading.classList.remove("hidden");
+        viewHistory.classList.add("hidden");
+        footer.classList.remove("hidden");
+        btnGrading.className = "tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#0f4c81] shadow-sm flex items-center gap-1.5";
+        btnHistory.className = "tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white flex items-center gap-1.5 relative";
+      } else {
+        viewGrading.classList.add("hidden");
+        viewHistory.classList.remove("hidden");
+        footer.classList.add("hidden");
+        btnHistory.className = "tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#0f4c81] shadow-sm flex items-center gap-1.5 relative";
+        btnGrading.className = "tap-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white flex items-center gap-1.5";
+        renderHistoryList();
+      }
+    }
+
+    // =========================================================================
+    // LỌC & CHỌN QUY TRÌNH
+    // =========================================================================
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = "cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0f4c81] text-white shadow-xs";
+        } else {
+          btn.className = "cat-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+      filterProcedures();
+    }
+
+    function filterProcedures() {
+      const keyword = (document.getElementById("proc-search").value || "").toLowerCase().trim();
+      const select = document.getElementById("proc-select");
+
+      const filtered = PROCEDURES.filter(p => {
+        const matchCat = currentCategory === "ALL" || p.category === currentCategory;
+        const matchText = !keyword || p.title.toLowerCase().includes(keyword);
+        return matchCat && matchText;
+      });
+
+      select.innerHTML = "";
+      if (filtered.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "-- Không tìm thấy quy trình phù hợp --";
+        select.appendChild(opt);
+        return;
+      }
+
+      filtered.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.title} (${p.maxScore} điểm)`;
+        if (p.id === currentProcId) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      // Nếu quy trình hiện tại không nằm trong kết quả lọc, tự chọn quy trình đầu tiên
+      if (!filtered.some(p => p.id === currentProcId)) {
+        selectProcedure(filtered[0].id);
+      }
+    }
+
+    function selectProcedure(procId) {
+      if (!procId) return;
+      const proc = PROCEDURES.find(p => p.id === procId);
+      if (!proc) return;
+
+      currentProcId = proc.id;
+      document.getElementById("proc-select").value = proc.id;
+
+      // Reset điểm khi đổi quy trình (trừ khi đang load từ lịch sử để sửa)
+      if (!editingRecordId) {
+        stepScores = {};
+        stepNotes = {};
+      }
+
+      // Cập nhật nhãn loại thang điểm & nút chọn nhanh
+      const typePill = document.getElementById("proc-type-pill");
+      const legend = document.getElementById("active-proc-legend");
+      const btnQuick = document.getElementById("btn-quick-max");
+      const injMeta = document.getElementById("injection-safety-meta");
+      const specialNote = document.getElementById("proc-special-note");
+
+      document.getElementById("active-proc-title").textContent = proc.title;
+
+      if (proc.type === "SCALE_012") {
+        typePill.textContent = `Thang điểm: Mức 0 - 1 - 2 (Tổng ${proc.maxScore}đ)`;
+        typePill.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 self-start";
+        legend.textContent = "Mức 0 = Không làm / không quan sát được (0đ) • Mức 1 = Có làm nhưng cần cải thiện (½ điểm chuẩn) • Mức 2 = Làm tốt, đúng, đủ, giao tiếp tốt (100% điểm chuẩn)";
+        btnQuick.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Chọn nhanh Mức 2 tất cả</span>`;
+        btnQuick.setAttribute("onclick", "quickFillAll(2)");
+      } else {
+        typePill.textContent = `Thang điểm: Có / Không (Tổng ${proc.maxScore}đ)`;
+        typePill.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 self-start";
+        legend.textContent = "CÓ = Làm đạt yêu cầu (1 điểm) • KHÔNG = Làm thiếu, chưa đạt yêu cầu (0 điểm)";
+        btnQuick.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Chọn nhanh CÓ tất cả</span>`;
+        btnQuick.setAttribute("onclick", "quickFillAll(1)");
+      }
+
+      // Hiện thông tin chung nếu là Bảng kiểm 39 (Mũi tiêm an toàn)
+      if (proc.id === "QT39") {
+        injMeta.classList.remove("hidden");
+      } else {
+        injMeta.classList.add("hidden");
+      }
+
+      // Hiện ghi chú chỉ dẫn đặc biệt nếu có (VD quy trình 38)
+      if (proc.specialNote) {
+        specialNote.innerHTML = proc.specialNote;
+        specialNote.classList.remove("hidden");
+      } else {
+        specialNote.classList.add("hidden");
+      }
+
+      renderSteps(proc);
+      recalculateScore();
+    }
+
+    // =========================================================================
+    // RENDER CÁC BƯỚC BẢNG KIỂM
+    // =========================================================================
+    function renderSteps(proc) {
+      const container = document.getElementById("steps-container");
+      container.innerHTML = "";
+
+      proc.steps.forEach((step, idx) => {
+        // Nếu là tiêu đề phân mục (*Chuẩn bị người bệnh, *Tiến hành...)
+        if (step.section) {
+          const secDiv = document.createElement("div");
+          secDiv.className = "bg-slate-100/90 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#0f4c81] uppercase tracking-wide";
+          secDiv.textContent = step.section;
+          container.appendChild(secDiv);
+          return;
+        }
+
+        const currentVal = stepScores[idx]; // undefined, 0, 1, hoặc 2
+        const currentNote = stepNotes[idx] || "";
+        let earned = 0;
+        if (proc.type === "SCALE_012") {
+          if (currentVal === 1) earned = step.score / 2;
+          if (currentVal === 2) earned = step.score;
+        } else {
+          if (currentVal === 1) earned = step.score;
+        }
+
+        const row = document.createElement("div");
+        row.className = "p-3.5 sm:p-4 hover:bg-slate-50/70 transition-colors";
+        row.id = `step-row-${idx}`;
+
+        // Định dạng xuống dòng cho nội dung dài
+        const formattedText = step.text.replace(/\n/g, "<br>");
+
+        let controlsHtml = "";
+        if (proc.type === "SCALE_012") {
+          const halfScore = Number((step.score / 2).toFixed(2));
+          controlsHtml = `
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 mt-3 lg:mt-0 shrink-0">
+              <div class="text-right mr-1">
+                <span class="text-[11px] text-slate-400 block">Điểm đạt / Chuẩn</span>
+                <span id="step-earned-${idx}" class="text-xs sm:text-sm font-extrabold ${currentVal === 2 ? 'text-emerald-600' : currentVal === 1 ? 'text-amber-600' : currentVal === 0 ? 'text-rose-600' : 'text-slate-400'}">
+                  ${currentVal !== undefined ? earned : '—'} / ${step.score}đ
+                </span>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 gap-1">
+                <button type="button" onclick="setStepScore(${idx}, 0)" id="btn-${idx}-0"
+                  class="tap-btn px-3 py-2 rounded-lg text-xs font-bold min-w-[54px] ${currentVal === 0 ? 'bg-rose-600 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-rose-50'}">
+                  0 <span class="block text-[10px] font-normal opacity-90">0đ</span>
+                </button>
+                <button type="button" onclick="setStepScore(${idx}, 1)" id="btn-${idx}-1"
+                  class="tap-btn px-3 py-2 rounded-lg text-xs font-bold min-w-[58px] ${currentVal === 1 ? 'bg-amber-500 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-amber-50'}">
+                  1 <span class="block text-[10px] font-normal opacity-90">${halfScore}đ</span>
+                </button>
+                <button type="button" onclick="setStepScore(${idx}, 2)" id="btn-${idx}-2"
+                  class="tap-btn px-3 py-2 rounded-lg text-xs font-bold min-w-[58px] ${currentVal === 2 ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-emerald-50'}">
+                  2 <span class="block text-[10px] font-normal opacity-90">${step.score}đ</span>
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          // Bảng kiểm Có / Không (37, 38, 39)
+          controlsHtml = `
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 mt-3 lg:mt-0 shrink-0">
+              <div class="text-right mr-1">
+                <span class="text-[11px] text-slate-400 block">Điểm</span>
+                <span id="step-earned-${idx}" class="text-xs sm:text-sm font-extrabold ${currentVal === 1 ? 'text-emerald-600' : currentVal === 0 ? 'text-rose-600' : 'text-slate-400'}">
+                  ${currentVal !== undefined ? earned : '—'} / ${step.score}đ
+                </span>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 gap-1">
+                <button type="button" onclick="setStepScore(${idx}, 1)" id="btn-${idx}-1"
+                  class="tap-btn px-3.5 py-2 rounded-lg text-xs font-bold min-w-[66px] ${currentVal === 1 ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-emerald-50'}">
+                  CÓ <span class="block text-[10px] font-normal opacity-90">1đ</span>
+                </button>
+                <button type="button" onclick="setStepScore(${idx}, 0)" id="btn-${idx}-0"
+                  class="tap-btn px-3.5 py-2 rounded-lg text-xs font-bold min-w-[74px] ${currentVal === 0 ? 'bg-rose-600 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-rose-50'}">
+                  KHÔNG <span class="block text-[10px] font-normal opacity-90">0đ</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        row.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5 flex-1">
+              <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-[#0f4c81]/10 text-[#0f4c81] font-bold text-xs shrink-0 mt-0.5 min-w-[34px]">
+                ${step.tt}
+              </span>
+              <div class="flex-1">
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">${formattedText}</p>
+                <div class="mt-1.5">
+                  <input type="text" value="${escapeHtml(currentNote)}" oninput="setStepNote(${idx}, this.value)"
+                    placeholder="Nhận xét / lỗi cụ thể ở bước này (nếu có)..."
+                    class="w-full sm:max-w-md px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#0f4c81]" />
+                </div>
+              </div>
+            </div>
+            ${controlsHtml}
+          </div>
+        `;
+
+        container.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // CẬP NHẬT ĐIỂM TỪNG BƯỚC & TÍNH TỔNG ĐIỂM
+    // =========================================================================
+    function setStepScore(stepIdx, level) {
+      stepScores[stepIdx] = level;
+      const proc = PROCEDURES.find(p => p.id === currentProcId);
+      const step = proc.steps[stepIdx];
+
+      let earned = 0;
+      if (proc.type === "SCALE_012") {
+        if (level === 1) earned = step.score / 2;
+        if (level === 2) earned = step.score;
+
+        [0, 1, 2].forEach(lvl => {
+          const btn = document.getElementById(`btn-${stepIdx}-${lvl}`);
+          if (!btn) return;
+          if (lvl === level) {
+            if (lvl === 0) btn.className = "tap-btn px-3 py-2 rounded-lg text-xs font-bold min-w-[54px] bg-rose-600 text-white shadow-xs";
+            if (lvl === 1) btn.className = "tap-btn px-3 py-2 rounded-lg text-xs font-bold min-w-[58px] bg-amber-500 text-white shadow-xs";
+            if (lvl === 2) btn.className = "tap-btn px-3 py-2 rounded-lg text-xs font-bold min-w-[58px] bg-emerald-600 text-white shadow-xs";
+          } else {
+            btn.className = `tap-btn px-3 py-2 rounded-lg text-xs font-bold ${lvl === 0 ? 'min-w-[54px]' : 'min-w-[58px]'} bg-white text-slate-700 hover:bg-slate-100`;
+          }
+        });
+      } else {
+        earned = level === 1 ? step.score : 0;
+        const btnYes = document.getElementById(`btn-${stepIdx}-1`);
+        const btnNo = document.getElementById(`btn-${stepIdx}-0`);
+        if (btnYes && btnNo) {
+          btnYes.className = level === 1
+            ? "tap-btn px-3.5 py-2 rounded-lg text-xs font-bold min-w-[66px] bg-emerald-600 text-white shadow-xs"
+            : "tap-btn px-3.5 py-2 rounded-lg text-xs font-bold min-w-[66px] bg-white text-slate-700 hover:bg-emerald-50";
+          btnNo.className = level === 0
+            ? "tap-btn px-3.5 py-2 rounded-lg text-xs font-bold min-w-[74px] bg-rose-600 text-white shadow-xs"
+            : "tap-btn px-3.5 py-2 rounded-lg text-xs font-bold min-w-[74px] bg-white text-slate-700 hover:bg-rose-50";
+        }
+      }
+
+      const earnedEl = document.getElementById(`step-earned-${stepIdx}`);
+      if (earnedEl) {
+        earnedEl.textContent = `${earned} / ${step.score}đ`;
+        earnedEl.className = `text-xs sm:text-sm font-extrabold ${
+          (proc.type === "SCALE_012" && level === 2) || (proc.type === "YES_NO" && level === 1)
+            ? "text-emerald-600"
+            : level === 0
+            ? "text-rose-600"
+            : "text-amber-600"
+        }`;
+      }
+
+      recalculateScore();
+    }
+
+    function setStepNote(stepIdx, val) {
+      stepNotes[stepIdx] = val;
+    }
+
+    function quickFillAll(targetLevel) {
+      const proc = PROCEDURES.find(p => p.id === currentProcId);
+      proc.steps.forEach((step, idx) => {
+        if (!step.section) {
+          stepScores[idx] = targetLevel;
+        }
+      });
+      renderSteps(proc);
+      recalculateScore();
+      showToast(proc.type === "SCALE_012" ? "Đã chọn Mức 2 cho tất cả các bước!" : "Đã chọn CÓ cho tất cả các bước!", "success");
+    }
+
+    function resetCurrentScores() {
+      stepScores = {};
+      stepNotes = {};
+      editingRecordId = null;
+      const proc = PROCEDURES.find(p => p.id === currentProcId);
+      renderSteps(proc);
+      recalculateScore();
+      showToast("Đã làm mới bảng điểm hiện tại.", "info");
+    }
+
+    function recalculateScore() {
+      const proc = PROCEDURES.find(p => p.id === currentProcId);
+      let total = 0;
+      let gradedCount = 0;
+
+      proc.steps.forEach((step, idx) => {
+        if (step.section) return;
+        const val = stepScores[idx];
+        if (val !== undefined) {
+          gradedCount++;
+          if (proc.type === "SCALE_012") {
+            if (val === 1) total += step.score / 2;
+            if (val === 2) total += step.score;
+          } else {
+            if (val === 1) total += step.score;
+          }
+        }
+      });
+
+      total = Number(total.toFixed(2));
+      const pct = proc.maxScore > 0 ? Math.round((total / proc.maxScore) * 100) : 0;
+
+      document.getElementById("total-score-display").textContent = total;
+      document.getElementById("max-score-display").textContent = proc.maxScore;
+      document.getElementById("percent-display").textContent = `${pct}%`;
+
+      const gradeBadge = document.getElementById("grade-badge");
+      if (gradedCount === 0) {
+        gradeBadge.textContent = "Chưa chấm";
+        gradeBadge.className = "inline-block px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 text-slate-600";
+      } else {
+        const gradeInfo = getGradeClassification(pct);
+        gradeBadge.textContent = gradeInfo.label;
+        gradeBadge.className = `inline-block px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-bold ${gradeInfo.badgeClass}`;
+      }
+
+      return { total, maxScore: proc.maxScore, percentage: pct, gradedCount };
+    }
+
+    function getGradeClassification(pct) {
+      if (pct >= 90) return { label: "Xuất sắc (Đạt)", badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-300" };
+      if (pct >= 80) return { label: "Giỏi (Đạt)", badgeClass: "bg-teal-100 text-teal-800 border border-teal-300" };
+      if (pct >= 70) return { label: "Khá (Đạt)", badgeClass: "bg-blue-100 text-blue-800 border border-blue-300" };
+      if (pct >= 50) return { label: "Trung bình (Đạt)", badgeClass: "bg-amber-100 text-amber-800 border border-amber-300" };
+      return { label: "Không đạt (<50%)", badgeClass: "bg-rose-100 text-rose-800 border border-rose-300" };
+    }
+
+    // =========================================================================
+    // LƯU BÀI ĐÁNH GIÁ & ĐẨY DỮ LIỆU VỀ GOOGLE DRIVE
+    // =========================================================================
+    async function saveEvaluation(pushToDrive) {
+      const studentName = document.getElementById("student-name").value.trim();
+      const examinerName = document.getElementById("examiner-name").value.trim();
+
+      if (!studentName) {
+        showToast("Vui lòng nhập Họ và tên thí sinh / học viên!", "error");
+        document.getElementById("student-name").focus();
+        return;
+      }
+      if (!examinerName) {
+        showToast("Vui lòng nhập tên Người chấm thi / Giám sát!", "error");
+        document.getElementById("examiner-name").focus();
+        return;
+      }
+
+      const proc = PROCEDURES.find(p => p.id === currentProcId);
+      const scoreStats = recalculateScore();
+      const gradeInfo = getGradeClassification(scoreStats.percentage);
+
+      // Thu thập thông tin bổ sung nếu là Quy trình 39
+      let extraMeta = null;
+      if (proc.id === "QT39") {
+        const purpose = document.querySelector('input[name="inj-purpose"]:checked')?.value || "";
+        const purposeOther = document.getElementById("inj-purpose-other").value.trim();
+        const tech = document.querySelector('input[name="inj-tech"]:checked')?.value || "";
+        const techOther = document.getElementById("inj-tech-other").value.trim();
+        const drug = document.querySelector('input[name="inj-drug"]:checked')?.value || "";
+        const drugOther = document.getElementById("inj-drug-other").value.trim();
+        extraMeta = {
+          purpose: purpose === "Khác" && purposeOther ? `Khác (${purposeOther})` : purpose,
+          tech: techOther ? `${tech} (${techOther})` : tech,
+          drug: drug === "Khác" && drugOther ? `Khác (${drugOther})` : drug
+        };
+      }
+
+      // Tạo chi tiết từng bước
+      const stepsDetail = [];
+      let stepsSummaryArr = [];
+      proc.steps.forEach((step, idx) => {
+        if (step.section) return;
+        const val = stepScores[idx] !== undefined ? stepScores[idx] : 0;
+        let earned = 0;
+        if (proc.type === "SCALE_012") {
+          earned = val === 2 ? step.score : val === 1 ? step.score / 2 : 0;
+        } else {
+          earned = val === 1 ? step.score : 0;
+        }
+        const note = stepNotes[idx] || "";
+        stepsDetail.push({
+          tt: step.tt,
+          text: step.text,
+          maxStepScore: step.score,
+          level: val,
+          earnedScore: earned,
+          note: note
+        });
+        stepsSummaryArr.push(`B${step.tt}:${earned}/${step.score}${note ? '(' + note + ')' : ''}`);
+      });
+
+      const record = {
+        id: editingRecordId || ("EVAL_" + Date.now()),
+        createdAt: new Date().toISOString(),
+        examDate: document.getElementById("exam-date").value || new Date().toISOString().split("T")[0],
+        studentName: studentName,
+        studentId: document.getElementById("student-id").value.trim(),
+        department: document.getElementById("department").value.trim(),
+        examinerName: examinerName,
+        generalNote: document.getElementById("general-note").value.trim(),
+        procedureCode: proc.id,
+        procedureTitle: proc.title,
+        procedureType: proc.type,
+        totalScore: scoreStats.total,
+        maxScore: scoreStats.maxScore,
+        percentage: scoreStats.percentage,
+        grade: gradeInfo.label,
+        extraMeta: extraMeta,
+        stepScores: { ...stepScores },
+        stepNotes: { ...stepNotes },
+        stepsDetail: stepsDetail,
+        stepsSummary: stepsSummaryArr.join(" | "),
+        syncedToDrive: false
+      };
+
+      record.fullReportText = buildPlainTextReport(record);
+
+      // Lưu vào LocalStorage
+      const history = getHistory();
+      const existingIdx = history.findIndex(item => item.id === record.id);
+      if (existingIdx >= 0) {
+        history[existingIdx] = record;
+      } else {
+        history.unshift(record);
+      }
+      saveHistory(history);
+      updateHistoryBadge();
+      editingRecordId = null;
+
+      if (!pushToDrive) {
+        showToast(`Đã lưu kết quả của ${studentName} (${record.totalScore}/${record.maxScore}đ)!`, "success");
+        return;
+      }
+
+      // Nếu bấm Lưu & Đẩy Google Drive
+      const webhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+      if (!webhookUrl) {
+        showToast("Đã lưu vào máy! Hãy dán Google Apps Script URL để đồng bộ Drive tự động.", "warning");
+        openDriveModal();
+        return;
+      }
+
+      await sendRecordToGoogleDrive(record);
+    }
+
+    async function sendRecordToGoogleDrive(record) {
+      const webhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+      if (!webhookUrl) {
+        openDriveModal();
+        return false;
+      }
+
+      showToast(`Đang đẩy dữ liệu của ${record.studentName} lên Google Drive...`, "info");
+
+      try {
+        // Dùng mode 'no-cors' để tương thích hoàn toàn với Google Apps Script Web App từ trình duyệt
+        await fetch(webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(record)
+        });
+
+        // Cập nhật trạng thái đã đồng bộ
+        const history = getHistory();
+        const idx = history.findIndex(r => r.id === record.id);
+        if (idx >= 0) {
+          history[idx].syncedToDrive = true;
+          history[idx].syncedAt = new Date().toISOString();
+          saveHistory(history);
+          renderHistoryList();
+        }
+
+        showToast(`Đã đẩy thành công biên bản của ${record.studentName} lên Google Drive!`, "success");
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Lỗi kết nối Google Drive. Vui lòng kiểm tra lại URL Apps Script!", "error");
+        return false;
+      }
+    }
+
+    async function syncAllUnsyncedToDrive() {
+      const webhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+      if (!webhookUrl) {
+        showToast("Chưa cấu hình Google Apps Script URL!", "warning");
+        openDriveModal();
+        return;
+      }
+
+      const history = getHistory();
+      const unsynced = history.filter(r => !r.syncedToDrive);
+      if (unsynced.length === 0) {
+        showToast("Tất cả bài chấm đều đã được đồng bộ lên Google Drive!", "success");
+        return;
+      }
+
+      showToast(`Đang đồng bộ ${unsynced.length} biên bản lên Google Drive...`, "info");
+      for (const rec of unsynced) {
+        await sendRecordToGoogleDrive(rec);
+      }
+    }
+
+    // =========================================================================
+    // QUẢN LÝ LỊCH SỬ, XEM BIÊN BẢN, IN & XUẤT FILE
+    // =========================================================================
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list));
+    }
+
+    function updateHistoryBadge() {
+      const count = getHistory().length;
+      document.getElementById("history-badge").textContent = count;
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById("history-list");
+      const keyword = (document.getElementById("history-search")?.value || "").toLowerCase().trim();
+      const history = getHistory().filter(r =>
+        !keyword ||
+        r.studentName.toLowerCase().includes(keyword) ||
+        (r.studentId && r.studentId.toLowerCase().includes(keyword)) ||
+        (r.department && r.department.toLowerCase().includes(keyword)) ||
+        r.procedureTitle.toLowerCase().includes(keyword)
+      );
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+            <p class="text-slate-500 font-medium text-sm">Chưa có biên bản chấm điểm nào được lưu.</p>
+            <button onclick="switchTab('grading')" class="mt-3 px-4 py-2 rounded-xl bg-[#0f4c81] text-white text-xs font-bold">Quay lại chấm điểm</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = "";
+      history.forEach(rec => {
+        const gradeInfo = getGradeClassification(rec.percentage);
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-all flex flex-col md:flex-row md:items-center justify-between gap-3";
+        card.innerHTML = `
+          <div class="space-y-1 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(rec.studentName)}</span>
+              ${rec.studentId ? `<span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-semibold">${escapeHtml(rec.studentId)}</span>` : ""}
+              ${rec.department ? `<span class="text-xs text-slate-500">• ${escapeHtml(rec.department)}</span>` : ""}
+              ${rec.syncedToDrive
+                ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">✓ Đã đẩy Drive</span>`
+                : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Chưa đẩy Drive</span>`
+              }
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-[#0f4c81]">${escapeHtml(rec.procedureTitle)}</p>
+            <p class="text-xs text-slate-500">Ngày thi: <b>${rec.examDate}</b> • Giám khảo: <b>${escapeHtml(rec.examinerName)}</b></p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between md:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-200">
+            <div class="text-left md:text-right mr-2">
+              <div class="text-base font-extrabold text-[#0f4c81]">${rec.totalScore} / ${rec.maxScore}đ <span class="text-xs font-semibold text-slate-500">(${rec.percentage}%)</span></div>
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${gradeInfo.badgeClass}">${rec.grade}</span>
+            </div>
+
+            <button onclick="viewReportModal('${rec.id}')" class="tap-btn px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Biên bản</button>
+            <button onclick="pushSingleRecord('${rec.id}')" class="tap-btn px-3 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700">Đẩy Drive</button>
+            <button onclick="loadRecordToEdit('${rec.id}')" class="tap-btn px-3 py-2 rounded-xl text-xs font-bold bg-blue-50 text-[#0f4c81] hover:bg-blue-100">Sửa</button>
+            <button onclick="deleteRecord('${rec.id}')" class="tap-btn p-2 rounded-xl text-rose-600 hover:bg-rose-50" title="Xóa">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function pushSingleRecord(id) {
+      const rec = getHistory().find(r => r.id === id);
+      if (rec) await sendRecordToGoogleDrive(rec);
+    }
+
+    function loadRecordToEdit(id) {
+      const rec = getHistory().find(r => r.id === id);
+      if (!rec) return;
+
+      editingRecordId = rec.id;
+      currentCategory = "ALL";
+      setCategory("ALL");
+      stepScores = { ...(rec.stepScores || {}) };
+      stepNotes = { ...(rec.stepNotes || {}) };
+
+      document.getElementById("student-name").value = rec.studentName || "";
+      document.getElementById("student-id").value = rec.studentId || "";
+      document.getElementById("department").value = rec.department || "";
+      document.getElementById("exam-date").value = rec.examDate || "";
+      document.getElementById("examiner-name").value = rec.examinerName || "";
+      document.getElementById("general-note").value = rec.generalNote || "";
+
+      selectProcedure(rec.procedureCode);
+      switchTab("grading");
+      showToast(`Đang chỉnh sửa bài chấm của ${rec.studentName}`, "info");
+    }
+
+    function deleteRecord(id) {
+      const updated = getHistory().filter(r => r.id !== id);
+      saveHistory(updated);
+      updateHistoryBadge();
+      renderHistoryList();
+      showToast("Đã xóa biên bản khỏi lịch sử.", "info");
+    }
+
+    // =========================================================================
+    // XUẤT FILE EXCEL / CSV & IN BIÊN BẢN CHUẨN BỆNH VIỆN THIÊN ĐỨC
+    // =========================================================================
+    function exportAllToCSV() {
+      const history = getHistory();
+      if (history.length === 0) {
+        showToast("Chưa có dữ liệu để xuất file!", "warning");
+        return;
+      }
+
+      const headers = ["STT", "Ngày thi", "Họ và tên thí sinh", "Mã NV/HV", "Khoa/Phòng", "Quy trình kỹ thuật", "Điểm đạt", "Điểm chuẩn", "Tỷ lệ %", "Xếp loại", "Người chấm thi", "Ghi chú", "Trạng thái Google Drive"];
+      const rows = history.map((r, i) => [
+        i + 1,
+        r.examDate,
+        r.studentName,
+        r.studentId || "",
+        r.department || "",
+        r.procedureTitle,
+        r.totalScore,
+        r.maxScore,
+        r.percentage + "%",
+        r.grade,
+        r.examinerName,
+        r.generalNote || "",
+        r.syncedToDrive ? "Đã đồng bộ" : "Chưa đồng bộ"
+      ]);
+
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Ket_Qua_Cham_Thi_Dieu_Duong_Thien_Duc_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải xuống file Excel/CSV tổng hợp!", "success");
+    }
+
+    let currentViewingReport = null;
+
+    function viewReportModal(id) {
+      const rec = getHistory().find(r => r.id === id);
+      if (!rec) return;
+      currentViewingReport = rec;
+
+      const proc = PROCEDURES.find(p => p.id === rec.procedureCode);
+      let rowsHtml = "";
+
+      if (proc) {
+        proc.steps.forEach((step, idx) => {
+          if (step.section) {
+            rowsHtml += `<tr class="bg-slate-100 font-bold"><td colspan="6" class="border border-slate-400 px-2.5 py-1.5">${escapeHtml(step.section)}</td></tr>`;
+            return;
+          }
+          const val = rec.stepScores ? rec.stepScores[idx] : 0;
+          const note = rec.stepNotes ? (rec.stepNotes[idx] || "") : "";
+          let earned = 0;
+          if (proc.type === "SCALE_012") {
+            earned = val === 2 ? step.score : val === 1 ? step.score / 2 : 0;
+            rowsHtml += `
+              <tr>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-semibold">${step.tt}</td>
+                <td class="border border-slate-400 px-2.5 py-1.5">${escapeHtml(step.text).replace(/\n/g, "<br>")}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-center">${step.score}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${val === 0 ? "✓" : ""}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${val === 1 ? "✓" : ""}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${val === 2 ? "✓" : ""}</td>
+              </tr>
+            `;
+          } else {
+            earned = val === 1 ? step.score : 0;
+            rowsHtml += `
+              <tr>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-semibold">${step.tt}</td>
+                <td class="border border-slate-400 px-2.5 py-1.5">${escapeHtml(step.text).replace(/\n/g, "<br>")}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${val === 1 ? "✓" : ""}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${val === 0 ? "✓" : ""}</td>
+                <td class="border border-slate-400 px-2 py-1.5 text-xs">${escapeHtml(note)}</td>
+              </tr>
+            `;
+          }
+        });
+      }
+
+      const tableHeaderHtml = proc && proc.type === "SCALE_012"
+        ? `<thead>
+            <tr class="bg-slate-200 font-bold text-center">
+              <th rowspan="2" class="border border-slate-400 px-2 py-1.5 w-12">TT</th>
+              <th rowspan="2" class="border border-slate-400 px-2.5 py-1.5">Các bước tiến hành</th>
+              <th rowspan="2" class="border border-slate-400 px-2 py-1.5 w-16">Điểm chuẩn</th>
+              <th colspan="3" class="border border-slate-400 px-2 py-1">Mức độ</th>
+            </tr>
+            <tr class="bg-slate-200 font-bold text-center">
+              <th class="border border-slate-400 px-2 py-1 w-10">0</th>
+              <th class="border border-slate-400 px-2 py-1 w-10">1</th>
+              <th class="border border-slate-400 px-2 py-1 w-10">2</th>
+            </tr>
+          </thead>`
+        : `<thead>
+            <tr class="bg-slate-200 font-bold text-center">
+              <th class="border border-slate-400 px-2 py-1.5 w-12">TT</th>
+              <th class="border border-slate-400 px-2.5 py-1.5">Các bước tiến hành</th>
+              <th class="border border-slate-400 px-2 py-1.5 w-14">Có (1đ)</th>
+              <th class="border border-slate-400 px-2 py-1.5 w-16">Không (0đ)</th>
+              <th class="border border-slate-400 px-2 py-1.5 w-36">Nhận xét</th>
+            </tr>
+          </thead>`;
+
+      const extraHtml = rec.extraMeta ? `
+        <div class="mb-3 p-2.5 border border-slate-300 rounded-lg text-xs bg-slate-50">
+          <b>I. Thông tin chung:</b> Mục đích tiêm: <u>${escapeHtml(rec.extraMeta.purpose)}</u> • Kỹ thuật: <u>${escapeHtml(rec.extraMeta.tech)}</u> • Thuốc: <u>${escapeHtml(rec.extraMeta.drug)}</u>
+        </div>
+      ` : "";
+
+      document.getElementById("report-preview-body").innerHTML = `
+        <div id="printable-report-area" class="font-serif text-slate-900">
+          <div class="flex justify-between items-start mb-4 text-xs sm:text-sm">
+            <div class="text-center">
+              <p class="font-bold">SỞ Y TẾ HÀ NỘI</p>
+              <p class="font-bold underline">BỆNH VIỆN ĐA KHOA QUỐC TẾ THIÊN ĐỨC</p>
+            </div>
+            <div class="text-center">
+              <p class="font-bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+              <p class="font-bold underline">Độc lập - Tự do - Hạnh phúc</p>
+            </div>
+          </div>
+
+          <h2 class="text-center font-bold text-base sm:text-lg uppercase my-3">${escapeHtml(rec.procedureTitle)}</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs sm:text-sm mb-3">
+            <p><b>Họ và tên thí sinh:</b> ${escapeHtml(rec.studentName)} ${rec.studentId ? `(${escapeHtml(rec.studentId)})` : ""}</p>
+            <p><b>Ngày thực hiện:</b> ${rec.examDate}</p>
+            <p><b>Khoa / Phòng:</b> ${escapeHtml(rec.department || "........................................")}</p>
+            <p><b>Người chấm thi:</b> ${escapeHtml(rec.examinerName)}</p>
+          </div>
+          ${extraHtml}
+
+          <table class="w-full border-collapse border border-slate-400 text-xs">
+            ${tableHeaderHtml}
+            <tbody>
+              ${rowsHtml}
+              <tr class="font-bold bg-slate-100">
+                <td colspan="2" class="border border-slate-400 px-2.5 py-2 text-right uppercase">Tổng điểm đạt được / Điểm chuẩn:</td>
+                <td colspan="${proc && proc.type === 'SCALE_012' ? 4 : 3}" class="border border-slate-400 px-2.5 py-2 text-center text-sm text-[#0f4c81]">
+                  ${rec.totalScore} / ${rec.maxScore} điểm (${rec.percentage}% - ${rec.grade})
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${rec.generalNote ? `<p class="mt-3 text-xs"><b>Nhận xét chung:</b> ${escapeHtml(rec.generalNote)}</p>` : ""}
+
+          <div class="grid grid-cols-2 gap-4 mt-6 text-center text-xs sm:text-sm">
+            <div>
+              <p class="font-bold">THÍ SINH / ĐẠI DIỆN KHOA PHÒNG</p>
+              <p class="italic text-xs text-slate-500">(Ký, ghi rõ họ tên)</p>
+              <p class="mt-12 font-semibold">${escapeHtml(rec.studentName)}</p>
+            </div>
+            <div>
+              <p class="font-bold">NGƯỜI CHẤM THI / GIÁM SÁT</p>
+              <p class="italic text-xs text-slate-500">(Ký, ghi rõ họ tên)</p>
+              <p class="mt-12 font-semibold">${escapeHtml(rec.examinerName)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("report-modal").classList.remove("hidden");
+    }
+
+    function closeReportModal() {
+      document.getElementById("report-modal").classList.add("hidden");
+    }
+
+    function downloadReportDoc() {
+      if (!currentViewingReport) return;
+      const content = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Biên bản chấm điểm</title>
+        <style>body{font-family:"Times New Roman",serif;font-size:13pt;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #000;padding:5px;}</style>
+        </head><body>${document.getElementById("printable-report-area").innerHTML}</body></html>
+      `;
+      const blob = new Blob(["\ufeff", content], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Bien_Ban_${currentViewingReport.studentName}_${currentViewingReport.examDate}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải file Word (.doc) để lưu hoặc tải lên Google Drive!", "success");
+    }
+
+    function buildPlainTextReport(rec) {
+      let lines = [
+        "SỞ Y TẾ HÀ NỘI - BỆNH VIỆN ĐA KHOA QUỐC TẾ THIÊN ĐỨC",
+        "====================================================",
+        rec.procedureTitle,
+        `Ngày thực hiện: ${rec.examDate}`,
+        `Họ và tên thí sinh: ${rec.studentName} (${rec.studentId || "N/A"})`,
+        `Khoa/Phòng: ${rec.department || "N/A"}`,
+        `Người chấm thi: ${rec.examinerName}`,
+        `Tổng điểm: ${rec.totalScore} / ${rec.maxScore} (${rec.percentage}% - ${rec.grade})`,
+        `Ghi chú chung: ${rec.generalNote || "Không"}`,
+        "----------------------------------------------------",
+        "CHI TIẾT TỪNG BƯỚC:"
+      ];
+      rec.stepsDetail.forEach(s => {
+        lines.push(`[Bước ${s.tt}] ${s.earnedScore}/${s.maxStepScore}đ - ${s.text.replace(/\n/g, " ")} ${s.note ? "=> Nhận xét: " + s.note : ""}`);
+      });
+      return lines.join("\n");
+    }
+
+    // =========================================================================
+    // MODAL GOOGLE DRIVE & TIỆN ÍCH KHÁC
+    // =========================================================================
+    function openDriveModal() {
+      document.getElementById("drive-modal").classList.remove("hidden");
+    }
+
+    function closeDriveModal() {
+      document.getElementById("drive-modal").classList.add("hidden");
+    }
+
+    function saveWebhookUrl() {
+      const url = document.getElementById("webhook-url-input").value.trim();
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, url);
+      updateDriveStatusIndicator();
+      closeDriveModal();
+      showToast(url ? "Đã lưu kết nối Google Drive!" : "Đã ngắt kết nối Google Drive.", url ? "success" : "info");
+    }
+
+    function updateDriveStatusIndicator() {
+      const url = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+      const dot = document.getElementById("drive-status-dot");
+      if (url) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-300";
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const text = document.getElementById("apps-script-template").textContent;
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      showToast("Đã sao chép mã Google Apps Script!", "success");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-700 text-white border-emerald-500",
+        error: "bg-rose-700 text-white border-rose-500",
+        warning: "bg-amber-600 text-white border-amber-400",
+        info: "bg-slate-800 text-white border-slate-600"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
